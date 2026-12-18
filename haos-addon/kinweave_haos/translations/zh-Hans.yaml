@@ -1,0 +1,19 @@
+configuration:
+  title:
+    name: "面板标题"
+    description: "KinWeave 面板中显示的标题。"
+  allow_control:
+    name: "允许控制"
+    description: "允许面板和机器 API 调用 Home Assistant 服务。关闭后为只读。"
+  allowed_domains:
+    name: "允许的 domain"
+    description: "逗号分隔的 Home Assistant domain（例如 light,switch,climate）。留空、* 或 all 表示全部。"
+  refresh_seconds:
+    name: "注册表刷新间隔（秒）"
+    description: "重新读取房间、设备、实体注册表的间隔。"
+  event_buffer_size:
+    name: "事件缓存条数"
+    description: "为轮询客户端保留的最近 state_changed 事件数量。"
+  api_token:
+    name: "机器 API Token"
+    description: "可选。留空则自动生成并保存；可在面板“设置”中查看。"

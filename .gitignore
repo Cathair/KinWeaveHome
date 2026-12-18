@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.gocache/
+.gocache-test/
+.gopath/
+.gopath-test/

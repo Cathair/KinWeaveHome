@@ -1,0 +1,187 @@
+# KinWeave Home Assistant Bridge
+
+一个可直接安装的 Home Assistant Add-on 仓库，包含：
+
+- **机器 API**：把 Home Assistant 的房间、设备、实体、状态和服务调用统一成稳定的 KinWeave API；
+- **Ingress 面板**：随插件提供的响应式 Web 面板，电脑/手机/平板都能用；
+- **自动适配**：设备、实体、区域全部从 HA 注册表和状态动态生成，新增普通 HA 设备不需要改插件代码；任何已注册的 HA 服务都能通过通用服务调用接口执行；
+- **OpenWrt 配套桥接**：由 [install-haos-bridge.sh](../openwrt-bridge/install-haos-bridge.sh) 安装的新 procd 脚本/小二进制，把本插件 API 接到现有 kinweave-agent 的单入口 `:6443` 暴露体系。
+
+![面板预览（使用测试假数据渲染）](docs/panel-preview.png)
+
+完整数据链路：
+
+```text
+KinWeave App（后续）
+   ↓  PFNet
+OpenWrt: kinweave-agent TLS :6443 / service proxy
+   ↓  loopback（服务名默认 /haos）
+OpenWrt: kinweave-haos-bridge 127.0.0.1:8097
+   ↓  LAN，Bearer 由桥注入
+HAOS: 本插件机器 API :8098
+   ↓  Supervisor proxy（homeassistant_api）
+Home Assistant Core REST + WebSocket（states / services / registries）
+
+浏览器（同一家庭网络或经 HA 对外入口）
+   ↓  HA Ingress 登录态
+HAOS: 本插件面板 :8099（不映射到 LAN 主机端口）
+```
+
+为什么 OpenWrt 侧不再开一个 PFNet 监听端口：现有架构的安全边界是 **单远程入口 `:6443` + service registry**。新脚本只做本地 `127.0.0.1:8097` 的后端桥接和 Token 注入，不复制一套 TLS/入口；服务注册仍走 `kinweavectl phone service add`，所以 App 看到的地址仍是标准的 `https://<router>:6443/<service>/...`。具体见 [OpenWrt 桥接器 README](../openwrt-bridge/README.md)。
+
+## 部署步骤
+
+本目录（`haos-addon/`）就是一个 Home Assistant Add-on Repository 根目录，根下有 `repository.yaml`。
+
+### 第 1 步：安装插件（下面两种方式任选其一）
+
+#### 方式 A：作为 Add-on 仓库 URL
+
+本插件已经放在 `KinWeaveHome` 仓库的 `haos-addon/` 下。直接在 Home Assistant 的 **设置 → 插件 → 安装插件 → 右上角 ⋮ → 仓库** 添加：
+
+```text
+https://github.com/Cathair/KinWeaveHome
+```
+
+仓库根目录已经有 `repository.yaml`，HA 会递归扫描到 `haos-addon/kinweave_haos/config.yaml`，刷新 Add-on 商店后安装 **KinWeave Home Assistant Bridge**。
+
+如果你只分发 `haos-addon/` 子目录，也可以把该子目录单独作为一个 Git 仓库（它的根目录也有自己的 `repository.yaml`），然后添加该仓库 URL。无论用哪种方式，**被添加为仓库的那个目录根部必须有 `repository.yaml`**；当前 monorepo 里更深层的普通子目录 URL 不能直接当作 HA 仓库使用。
+
+> `repository.yaml` / `config.yaml` 里的 `url` 是插件主页链接，指向本仓库或单仓库地址均可，只影响展示，不影响安装逻辑。
+
+#### 方式 B：复制本地目录
+
+把 `kinweave_haos/` 整个目录复制到 HAOS 的 `/addons/`，在插件商店刷新 Local add-ons 后安装。适合先在本机验证，不需要先建 Git 仓库。
+
+### 第 2 步：首次启动与获取 Token
+
+安装并启动插件后：
+
+1. 左侧栏出现 **KinWeave** 面板（`panel_admin: true`，默认只有管理员能看到；可在 `config.yaml` 中改）；
+2. 打开 **设置**，复制 **机器 API Token**：
+   - 不配置时插件会自动生成并保存到 `/data/api_token`；
+   - 也可以在插件的 **配置** 里填 `api_token` 固定下来；
+3. 确认 HAOS 盒子在路由器 LAN 上的 IP。
+
+### 第 3 步：验证机器 API
+
+在路由器或同一 LAN 的电脑上执行：
+
+```bash
+curl http://<haos-lan-ip>:8098/health
+
+curl -H "Authorization: Bearer <token>" \
+  http://<haos-lan-ip>:8098/api/v1/model
+```
+
+默认端口映射是容器内 `8098/tcp` → 宿主 `8098`。若在插件 Network 页面改了宿主端口，OpenWrt 桥的 `--upstream` 要改成新宿主机端口。`8099`（Ingress 面板）不映射到 LAN 宿主端口，由 HA Supervisor 代理访问。
+
+### 第 4 步：接入 OpenWrt 桥接器
+
+HAOS 侧完成后，按 [../openwrt-bridge/README.md](../openwrt-bridge/README.md) 安装桥接器，并在管理端注册一次 service：
+
+```sh
+kinweavectl phone service add --profile <profile> --router-id <router-id> \
+  --name "HAOS" --backend-host 127.0.0.1 --backend-port 8097 \
+  --path-mode strip_prefix --access-profile admin-only --wait
+```
+
+注册后经 PFNet 访问地址为 `https://<router-name>:6443/haos/api/v1/...`。桥接器默认只读；确认安全边界后再开启控制。
+
+## 配置
+
+### 常用配置项
+
+| 选项 | 默认 | 说明 |
+|---|---|---|
+| `title` | `KinWeave Home` | 面板标题 |
+| `allow_control` | `true` | 是否允许面板和机器 API 调用 HA 服务；关闭后只读 |
+| `allowed_domains` | 空（全部） | 逗号分隔的 HA domain 白名单，例如 `light,switch,climate,sensor`；空、`*` 或 `all` 表示全部 |
+| `refresh_seconds` | `30` | 注册表（区域/设备/实体）刷新间隔，5–300 秒 |
+| `event_buffer_size` | `200` | 内存事件环大小，20–1000 条 |
+| `api_token` | 未设置 | 可选。留空自动生成并持久化；设置后以它为准 |
+
+`allow_control` 和桥接器的 `KINWEAVE_HAOS_READONLY` 是两层独立开关：即使桥接允许 POST，插件侧还可以是只读；反之亦然。
+
+## 对外能力
+
+- `GET /api/v1/model`：一次性拿到房间、楼层、设备、实体、状态、属性和能力提示；
+- `GET /api/v1/entities` + 过滤：按 domain / area / device / device_class / platform / 搜索词筛选；
+- `GET /api/v1/entities/{entity_id}`；
+- `GET /api/v1/entities/{entity_id}/history?hours=24`；
+- `GET /api/v1/services`：HA 服务目录（已按 `allowed_domains` 过滤）；
+- `POST /api/v1/services/{domain}/{service}`：调用任意 HA 服务（支持 `?return_response=1`）；
+- `GET /api/v1/events?since=<seq>`：轮询最近的 `state_changed` 事件；
+- `GET /health`：健康检查（不需要 Token）。
+
+完整契约、字段说明和示例见 [API.md](API.md)。
+
+### 新设备怎么自动出现
+
+插件只依赖 Home Assistant 的标准模型：
+
+1. 用 WebSocket 读取区域、楼层、设备、实体注册表；
+2. 用 REST 读取实时 states 和服务目录；
+3. 按 entity registry 的 `device_id` / `area_id` 归组；实体的区域缺失时回退到设备区域；
+4. 根据 domain、attributes 和 `supported_features` 位掩码推导 `capabilities`（如 `set_brightness`、`set_position`、`set_temperature`），不写死任何设备/集成名称；
+5. 遇到未知 domain 也照样返回实体和属性，并可通过通用服务调用接口操作——面板里每个实体的 **服务** 按钮就是这个通用入口。
+
+因此，只要新设备在 HA 中正常注册，它就会自动出现在模型、API 和面板中；是否需要新增某种“好看控件”只影响面板展示，不影响数据链路。
+
+## 开发与测试
+
+```sh
+cd HaosAndOpenwrt/kinweave-haos/haos-addon
+python -m unittest discover -s tests -v
+node --check kinweave_haos/app/web/app.js
+```
+
+测试使用 `tests/fake_ha.py` 里的假 Supervisor（REST + WebSocket），覆盖：注册表拉取、自动适配模型、按 domain 过滤、服务调用、历史查询、事件订阅、API Token 鉴权、UI/机器 API 的端口隔离、只读模式。
+
+本地调试面板（使用假数据，不需要 HAOS）：
+
+```sh
+cd HaosAndOpenwrt/kinweave-haos/haos-addon
+python tests/dev_ui_server.py
+# 浏览器打开 http://127.0.0.1:18099/
+```
+
+## 安全边界
+
+- 插件通过 Supervisor 的 `homeassistant_api` 以 HA 管理员身份访问 HA；这是 Home Assistant Add-on 的标准做法，但意味着插件本身属于受信任代码。
+- 机器 API 使用独立的 Bearer Token；Token 不来自 HA 用户密码，机器接口不直接暴露 HA 的长期访问令牌。
+- Ingress 面板沿用 HA 登录态；面板端口不映射到 LAN。
+- OpenWrt 桥剥掉客户端自带的 `Authorization`、`Cookie` 和 `X-KinWeave-*` 身份头后再注入插件 Token；App 永远拿不到插件 Token。
+- 当前 kinweave-agent 的 service proxy 对 `access-profile` 的成员级强制执行仍是项目已知缺口（见项目安全模型文档）。因此 OpenWrt 桥默认只读，`allowed_domains` 与 `allow_control` 可进一步收窄；在远端服务鉴权（C9/member auth）完成前，不要把控制面开放给不可信网络。
+
+## 目录
+
+```text
+haos-addon/
+  repository.yaml
+  README.md
+  API.md
+  kinweave_haos/
+    config.yaml
+    Dockerfile
+    run.sh
+    README.md
+    translations/
+    app/
+      config.py         选项、Token
+      ha_client.py      Supervisor REST + WebSocket
+      home_model.py     注册表 + 状态 -> 归一化模型
+      capabilities.py   通用能力推导（无逐设备硬编码）
+      events.py         状态事件缓冲
+      server.py         API + Ingress 双监听
+      web/              响应式面板（原生 JS/CSS）
+  tests/
+    fake_ha.py
+    test_bridge.py
+    test_capabilities.py
+```
+
+## 关联产物
+
+- OpenWrt 桥接器与安装/暴露流程：[../openwrt-bridge/README.md](../openwrt-bridge/README.md)
+- 桥接器源码：[main.go](../openwrt-bridge/cmd/kinweave-haos-bridge/main.go)

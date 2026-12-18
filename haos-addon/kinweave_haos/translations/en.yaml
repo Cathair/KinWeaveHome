@@ -1,0 +1,19 @@
+configuration:
+  title:
+    name: "Panel title"
+    description: "Title shown in the KinWeave panel."
+  allow_control:
+    name: "Allow control"
+    description: "Allow service calls from the panel and the machine API. Turn off for read-only mode."
+  allowed_domains:
+    name: "Allowed domains"
+    description: "Comma-separated Home Assistant domains (for example light,switch,climate). Empty, * or all means every domain."
+  refresh_seconds:
+    name: "Registry refresh (seconds)"
+    description: "How often to reload Home Assistant's area/device/entity registries."
+  event_buffer_size:
+    name: "Event buffer size"
+    description: "Number of recent state_changed events kept for polling clients."
+  api_token:
+    name: "Machine API token"
+    description: "Optional. Leave empty to generate and persist a token; it is shown in the panel's Settings tab."

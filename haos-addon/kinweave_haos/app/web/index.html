@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#0b1120">
+  <title>KinWeave Home</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">K</div>
+        <div class="brand-text">
+          <h1 id="appTitle">KinWeave Home</h1>
+          <p id="homeSubtitle" class="muted">正在读取 Home Assistant…</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span id="connBadge" class="conn-badge is-pending">连接中</span>
+        <button id="themeToggle" class="icon-button" type="button" title="切换深色/浅色模式" aria-label="切换深色/浅色模式">◐</button>
+        <button id="refreshBtn" class="button" type="button">刷新</button>
+      </div>
+    </header>
+
+    <div id="readonlyBanner" class="banner" hidden>当前为只读模式，控制操作已关闭。</div>
+
+    <nav id="tabs" class="tabs" aria-label="主导航">
+      <button class="tab is-active" type="button" data-tab="rooms">房间</button>
+      <button class="tab" type="button" data-tab="devices">设备</button>
+      <button class="tab" type="button" data-tab="entities">全部实体</button>
+      <button class="tab" type="button" data-tab="services">服务</button>
+      <button class="tab" type="button" data-tab="settings">设置</button>
+    </nav>
+
+    <section id="filters" class="filters" aria-label="筛选">
+      <div class="search-wrap">
+        <span class="search-icon" aria-hidden="true">⌕</span>
+        <input id="searchInput" class="search-input" type="search" placeholder="搜索房间、设备、实体…" autocomplete="off">
+      </div>
+      <select id="areaFilter" class="select" aria-label="按房间筛选">
+        <option value="">全部房间</option>
+      </select>
+      <select id="domainFilter" class="select" aria-label="按类型筛选">
+        <option value="">全部类型</option>
+      </select>
+    </section>
+
+    <div id="errorBox" class="error-box" role="alert" hidden></div>
+    <main id="main" class="main" aria-live="polite">
+      <div class="loading-card">
+        <div class="spinner" aria-hidden="true"></div>
+        <div>正在加载 Home Assistant 数据…</div>
+      </div>
+    </main>
+    <div id="toast" class="toast" role="status" hidden></div>
+  </div>
+  <noscript>这个面板需要启用 JavaScript。</noscript>
+</body>
+</html>

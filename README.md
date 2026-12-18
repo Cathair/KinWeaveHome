@@ -1,0 +1,187 @@
+# KinWeave HAOS 集成包
+
+本目录是可直接分发的 HAOS × OpenWrt 交付包，包含两个可独立安装/发布的产物：
+
+| 目录 | 产物 | README |
+|---|---|---|
+| `haos-addon/` | Home Assistant Add-on 仓库：机器 API + Ingress 面板 | [haos-addon/README.md](haos-addon/README.md) |
+| `openwrt-bridge/` | OpenWrt 桥接器源码、procd 脚本、安装脚本和预编译二进制 | [openwrt-bridge/README.md](openwrt-bridge/README.md) |
+
+面板预览：
+
+![面板预览（测试假数据渲染）](haos-addon/docs/panel-preview.png)
+
+## 整体链路
+
+```text
+KinWeave App（后续）
+   ↓  PFNet
+OpenWrt: kinweave-agent TLS :6443 / 标准 service registry
+   ↓  service /haos 的 backend 127.0.0.1:8097
+OpenWrt: kinweave-haos-bridge（只监听回环）
+   ↓  LAN，由桥注入插件的 Bearer Token
+HAOS: KinWeave Home Assistant Bridge 机器 API :8098
+   ↓  Supervisor proxy（homeassistant_api）
+Home Assistant Core REST + WebSocket（states / services / registries）
+
+浏览器 / 手机 / 平板
+   ↓  HA 登录态 + Ingress
+HAOS: 插件自带响应式面板 :8099
+```
+
+端口/地址约定：
+
+| 组件 | 监听/地址 | 是否对外 |
+|---|---|---|
+| HAOS 插件机器 API | `0.0.0.0:8098`（映射到 HA 宿主 8098） | LAN 可达，Bearer Token 保护 |
+| HAOS 插件面板 | 容器 `:8099`，由 HA Ingress 代理 | 不映射宿主端口；经 HA 登录态访问 |
+| OpenWrt 桥接器 | `127.0.0.1:8097` | 仅路由器本机回环 |
+| PFNet 服务入口 | kinweave-agent 的 `:6443` | 沿用项目现有单入口 |
+
+OpenWrt 侧没有新增 PFNet 监听端口。桥只是正常 service 的本地 backend，App 看到的仍是标准地址：
+
+```text
+https://<router-name>:6443/haos/api/v1/...
+```
+
+## 发布包
+
+GitHub 仓库：[Cathair/KinWeaveHome](https://github.com/Cathair/KinWeaveHome)
+
+`dist/` 中提供两个可直接分发的压缩包（SHA256 见 `dist/SHA256SUMS`）：
+
+- [kinweave-haos-addon-0.1.0.zip](dist/kinweave-haos-addon-0.1.0.zip)：独立的 HAOS Add-on 仓库（可直接作为本地/远程仓库使用）；
+- [kinweave-haos-bridge-openwrt-0.1.0.zip](dist/kinweave-haos-bridge-openwrt-0.1.0.zip)：OpenWrt 桥接器源码、procd 脚本、安装脚本和 arm64/amd64 二进制。
+
+## 部署步骤（完整链路）
+
+### 前置条件
+
+1. HAOS 盒子在 OpenWrt LAN 中有固定可访问地址（例如 `192.168.1.x`）；
+2. OpenWrt 已按项目原有流程加入 PFNet，`kinweave-agent` 正常运行且设备已 admission；
+3. 已有一个可用于 `kinweavectl phone ...` 的管理端 profile 和目标 `router-id`；
+4. 准备一个 HAOS 机器 API Token（部署插件后从面板 **设置** 复制）。
+
+### 第 1 步：部署 HAOS 插件
+
+两种安装方式任选其一，详见 [haos-addon/README.md](haos-addon/README.md)：
+
+- **仓库 URL（推荐）**：在 HA 的 **设置 → 插件 → 安装插件 → 仓库** 中添加 `https://github.com/Cathair/KinWeaveHome`。仓库根目录已有 `repository.yaml`，HA 会递归扫描到 `haos-addon/kinweave_haos` 这个插件；也可以只把 `haos-addon/` 子目录发布成独立仓库后使用它的 URL；
+- **本地目录**：把 `haos-addon/kinweave_haos/` 整个复制到 HAOS 的 `/addons/`，刷新 Local add-ons 后安装。
+
+安装并启动后：
+
+1. 打开左侧栏 **KinWeave** 面板（默认仅管理员可见）；
+2. 进入 **设置**，复制 **机器 API Token**；
+3. 在除 HAOS 外的电脑/路由器上验证：
+
+```bash
+curl http://<haos-lan-ip>:8098/health
+curl -H "Authorization: Bearer <token>" \
+  http://<haos-lan-ip>:8098/api/v1/model
+```
+
+若把插件 Network 页的宿主端口从 8098 改了，后续 `--upstream` 要使用新的宿主端口。
+
+> 插件选项 `allow_control`（默认 `true`）控制 HAOS 侧是否允许服务调用；想先只读可以在插件配置里关闭。
+
+### 第 2 步：部署 OpenWrt 桥接器
+
+在 PC 上进入 `openwrt-bridge/`。预编译二进制位于 `bin/`（arm64 路由器用 `kinweave-haos-bridge-arm64-stripped`，x86_64 用 `kinweave-haos-bridge-amd64-stripped`）。
+
+把 Token 保存为本地文件（例如当前目录的 `haos.token`，只有一行 token），然后上传安装脚本、二进制和 Token：
+
+```bash
+scp openwrt-bridge/install-haos-bridge.sh root@192.168.1.1:/tmp/
+scp openwrt-bridge/bin/kinweave-haos-bridge-arm64-stripped root@192.168.1.1:/tmp/kinweave-haos-bridge
+scp haos.token root@192.168.1.1:/tmp/haos.token
+```
+
+在路由器上安装（默认只读）：
+
+```sh
+ssh root@192.168.1.1 'sh /tmp/install-haos-bridge.sh \
+  --upstream http://<haos-lan-ip>:8098 \
+  --token-file /tmp/haos.token \
+  --binary /tmp/kinweave-haos-bridge'
+```
+
+安装脚本会安装二进制、`/etc/init.d/kinweave-haos-bridge`、`/etc/kinweave/haos.env` 和 `/etc/kinweave/haos.token`，并自动检查桥接器、插件 `/health` 和带 Token 的 `/api/v1/model`。它**不会**修改 `kinweave-agent`，也不会自动注册 service。
+
+如果需要在桥接层立刻允许控制，加 `--allow-control`；否则后续改 `/etc/kinweave/haos.env` 为 `KINWEAVE_HAOS_READONLY='0'` 并重启服务。
+
+路由器本地验证：
+
+```sh
+wget -qO- http://127.0.0.1:8097/healthz
+wget -qO- http://127.0.0.1:8097/health
+wget -qO- http://127.0.0.1:8097/api/v1/model
+```
+
+### 第 3 步：注册到现有 PFNet 暴露体系
+
+在已 admission 的管理端执行一次标准 `kinweavectl` 服务注册：
+
+```sh
+kinweavectl phone service add \
+  --profile <profile> \
+  --router-id <router-id> \
+  --name "HAOS" \
+  --backend-host 127.0.0.1 \
+  --backend-port 8097 \
+  --path-mode strip_prefix \
+  --access-profile admin-only \
+  --wait
+```
+
+注册完成后（`--wait` 收敛到 active）：
+
+```text
+https://<router-name>:6443/haos/api/v1/model
+```
+
+使用项目现有的验证方式（`phone trust verify-router` / 证书 bundle）验证，不建议长期使用 `curl -k`。如果修改过桥的 `--listen` 端口，`--backend-port` 要同步修改。
+
+当前 bridge 默认只读；如需第 4 步控制能力，先确认下面的安全边界。
+
+### 第 4 步：开启控制（可选，需确认安全边界）
+
+1. 确认插件 `allow_control` 为 `true`，并确认 `allowed_domains` 范围；
+2. 将路由器 `/etc/kinweave/haos.env` 中 `KINWEAVE_HAOS_READONLY` 改为 `0`（或安装时用 `--allow-control`）；
+3. `sed -i` 修改或用编辑器保存后执行 `/etc/init.d/kinweave-haos-bridge restart`；
+4. 用 `POST /api/v1/services/{domain}/{service}` 验证控制（详见 [API.md](haos-addon/API.md)）。
+
+> **安全提示**：`kinweave-agent` 当前对 service `access-profile` 的成员级强制执行仍存在项目安全模型记录的缺口。桥接器默认只读、插件 `allowed_domains`/`allow_control` 可收窄；在远端服务鉴权（C9/member auth）完成前，不要把控制面开放给不可信网络。
+
+## 目录结构
+
+```text
+kinweave-haos/
+├── README.md                        本文档
+├── haos-addon/                      Home Assistant Add-on 仓库
+│   ├── repository.yaml
+│   ├── README.md                    插件安装/配置/部署说明
+│   ├── API.md                       机器 API 契约
+│   ├── docs/panel-preview.png
+│   ├── kinweave_haos/               插件实现、Dockerfile、run.sh、Web UI
+│   └── tests/                       假 Supervisor + 单元测试
+└── openwrt-bridge/                  OpenWrt 桥接产物
+    ├── README.md                    桥接器构建/安装/暴露/安全说明
+    ├── Makefile / go.mod            独立 Go 模块，仅依赖标准库
+    ├── cmd/kinweave-haos-bridge/     Go 源码与测试
+    ├── bin/                          arm64 / amd64 预编译 stripped 二进制
+    ├── install-haos-bridge.sh        单文件安装/更新脚本
+    └── files/etc/                    procd 脚本与 env 样例
+```
+
+## 当前验证状态
+
+本地已验证（使用假 Supervisor、假 HA 状态数据和本机运行的真实桥接进程）：
+
+- Python 单元测试覆盖注册表拉取、自动模型、能力推导、服务调用、历史、事件、鉴权、端口隔离、只读模式；
+- 无头 Chrome 实际渲染房间/服务/设置页面，并通过页面表单调用服务返回成功；
+- Go 桥接单元测试、`go vet`、`gofmt` 通过，Linux arm64/amd64 交叉编译通过；
+- ShellCheck 通过安装脚本、procd 脚本和 `run.sh`；YAML 配置解析通过；
+- 桥接进程 → 假插件的跨进程验证：模型读取 200、`/ui-api` 隔离 404、只读 POST 405、开启控制后服务调用 200。
+
+尚未在真实 HAOS、真实 OpenWrt 硬件和真实 PFNet 服务准入流程上验收；具体真机步骤见两个子 README。
