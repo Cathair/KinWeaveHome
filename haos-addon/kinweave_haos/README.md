@@ -5,7 +5,7 @@
 ## 开始使用
 
 1. 安装并启动本插件；
-2. 打开左侧栏 **KinWeave**，进入 **设置**，复制 **机器 API Token**；
+2. 在插件页面点 **Open Web UI**（如需侧栏入口，在插件页打开 **Show in sidebar**），进入 **设置**，复制 **机器 API Token**；
 3. 在 HAOS 所在 LAN 上验证：
 
 ```bash
@@ -26,7 +26,7 @@ curl -H "Authorization: Bearer <token>" http://<haos-lan-ip>:8098/api/v1/model
 | `event_buffer_size` | `200` | 最近状态事件保留条数 |
 | `api_token` | 未设置 | 可选；留空自动生成并持久化 |
 
-Token 留空时生成并保存在插件私有目录 `/data/api_token`。面板仅在 HA 管理员侧栏显示（`panel_admin: true`）。
+Token 留空时生成并保存在插件私有目录 `/data/api_token`。侧栏入口可在插件页打开 **Show in sidebar**（`ingress_panel` 默认为 false）；`panel_admin: true` 表示入口默认仅管理员可用。
 
 ## 能力
 

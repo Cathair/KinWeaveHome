@@ -60,7 +60,7 @@ openwrt-bridge/
   --state /var/lib/kinweave/bootstrap-state.json --field status
 ```
 
-必须为 `BOOTSTRAP_COMPLETE`。如果是 `ADMISSION_PENDING`，`:6443` 服务入口尚未启动，桥可以安装，但 service add 无法生效；先由管理员在 App/CLI 完成 admission。
+必须为 `BOOTSTRAP_COMPLETE`。如果是 `ADMISSION_PENDING`，`:6443` 服务入口尚未启动，桥仍可以安装并完成本地验证（`/health`、`/api/v1/model`），但 service add 无法生效；先由管理员在 App/CLI 完成 admission。实测管理端手机节点离线时，批准不会同步到路由器；确认管理端在线并等同步，不要把重启 `kinweave-agent` 当作常规修复手段。
 
 ## 构建（可选）
 
@@ -265,8 +265,14 @@ rm -f /etc/kinweave/haos.env /etc/kinweave/haos.token
 - **`scp` 报 subsystem/SFTP 错误**：OpenWrt 25.12.2 的 Dropbear 默认没有 SFTP 服务端；使用 `scp -O` 或 PuTTY `pscp`，或者自己通过 SSH 把文件 `cat` 到 `/tmp`。
 - **安装后 `/health` 或 `/api/v1/model` 报错、但 `/healthz` 正常**：桥自身在运行，HAOS 插件尚未安装/启动，或 `--upstream` 地址/端口错误；先确认从路由器执行 `curl http://<haos-lan-ip>:8098/health`。
 - **`GET /api/v1/model` 返回 401**：`/etc/kinweave/haos.token` 与插件机器 API Token 不一致。从插件面板 **设置** 重新复制 Token，覆盖该文件并重启桥服务。
-- **安装脚本提示 `ADMISSION_PENDING`**：路由器仍在 bootstrap；桥已装好，但 `kinweave-agent` 的 `:6443` 入口和 service registry 尚未启动。先在管理 App/CLI 完成 admission，再做 service add。
+- **安装脚本提示 `ADMISSION_PENDING`**：路由器仍在 bootstrap；桥已装好，但 `kinweave-agent` 的 `:6443` 入口和 service registry 尚未启动。先确认管理端节点在线（路由器上 `tailscale status`；本机实测 `kw-app-dev...` 离线时不推进），再在管理 App/CLI 完成 admission 并等待 bootstrap 轮询同步，然后再做 service add。
 - **路由器找不到 `opkg`**：本机 OpenWrt 25.12.2 使用 `apk`，且本桥不依赖任何包管理器；所需 BusyBox 工具（`sh`、`wget`、`sed`、`tr`、`logger` 等）已包含在固件中。
+
+## 本地验证已完成但要等 admission
+
+桥的安装和本地链路验证不依赖 admission：`/healthz`、`/health`（经桥访问 HAOS 插件）和 `/api/v1/model` 在 `ADMISSION_PENDING` 期间就可以先验证；只有把 `/haos` 注册进 `kinweave-agent` 的单入口时才需要 `BOOTSTRAP_COMPLETE` 和管理端 profile。
+
+排查时如执行过 `/etc/init.d/kinweave-agent restart`，在 bootstrap 阶段原启动脚本的子进程可能变成 PPid=1 的孤儿进程；这不是桥的行为。确认只有 procd 管理的新实例即可，必要时结束旧的孤儿 `kinweave-agent bootstrap` 进程。
 
 ## 测试
 

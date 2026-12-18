@@ -76,12 +76,14 @@ GitHub 仓库：[Cathair/KinWeaveHome](https://github.com/Cathair/KinWeaveHome)
 
 两种安装方式任选其一，详见 [haos-addon/README.md](haos-addon/README.md)：
 
-- **仓库 URL（推荐）**：在 HA 的 **设置 → 插件 → 安装插件 → 仓库** 中添加 `https://github.com/Cathair/KinWeaveHome`。仓库根目录已有 `repository.yaml`，HA 会递归扫描到 `haos-addon/kinweave_haos` 这个插件；也可以只把 `haos-addon/` 子目录发布成独立仓库后使用它的 URL；
-- **本地目录**：把 `haos-addon/kinweave_haos/` 整个复制到 HAOS 的 `/addons/`，刷新 Local add-ons 后安装。
+- **仓库 URL**（HAOS 能访问 GitHub 时）：在 HA 的 **设置 → 插件 → 安装插件 → 仓库** 中添加 `https://github.com/Cathair/KinWeaveHome`。仓库根目录已有 `repository.yaml`，HA 会递归扫描到 `haos-addon/kinweave_haos` 这个插件；也可以只把 `haos-addon/` 子目录发布成独立仓库后使用它的 URL；
+- **本地目录**（实测可用；HAOS 无法访问 GitHub 时使用）：把 `haos-addon/kinweave_haos/` 整个复制到 HAOS 的 `/addons/kinweave_haos/`，重新加载 Local add-ons 后安装。实测可以通过已安装的 **Samba share** 插件的 `addons` 共享复制，步骤见 [haos-addon/README.md](haos-addon/README.md) 的“方式 B”。
+
+> 本次实测 HAOS 2026.11.2 所在网络无法 clone GitHub，添加仓库时报 `git clone ... Connection reset by peer`。遇到此错误时改用本地目录方案；首次安装需要拉取基础镜像并构建，等待几分钟是正常的。
 
 安装并启动后：
 
-1. 打开左侧栏 **KinWeave** 面板（默认仅管理员可见）；
+1. 在插件页面点 **Open Web UI**；如果需要侧栏入口，在插件页打开 **Show in sidebar**（插件信息里的 `ingress_panel` 默认为 false，本次实测环境已开启）；
 2. 进入 **设置**，复制 **机器 API Token**；
 3. 在除 HAOS 外的电脑/路由器上验证：
 
@@ -167,8 +169,11 @@ https://<router-name>:6443/haos/api/v1/model
 
 ## 实机常见问题
 
+- **添加 HA 仓库时报 `git clone ... Connection reset by peer`**：HAOS 到 GitHub 的网络不通，不是仓库内容问题；改用本地方案（复制到 `/addons/kinweave_haos/`，重新加载插件商店后从 Local add-ons 安装）。详见 [haos-addon/README.md](haos-addon/README.md)。
+- **用管理员长期访问令牌访问 `/api/hassio/...` 返回 401**：HA 2026.11.2 实测如此；长期令牌对 `/api/` 可用，但 Supervisor 管理接口应通过 HA 前端或 HA WebSocket 的 `supervisor/api` 命令访问。
+- **插件侧栏入口没有自动出现**：在插件的 **Show in sidebar** 打开；`ingress_panel` 默认是 false。插件页面本身的 **Open Web UI** 仍可用。
 - **`scp` 报 SFTP/subsystem 错误**：OpenWrt 的 Dropbear 默认没有 SFTP 服务端；用 `scp -O` 或 PuTTY `pscp`。本包安装脚本自身只依赖路由器上已有的 `sh`、`wget`、`sed`、`tr` 等 BusyBox 工具，不依赖 `opkg`/`apk`。
-- **安装脚本提示 `ADMISSION_PENDING`**：路由器仍在 bootstrap 状态，bridge 已安装但无法注册/暴露；先在管理 App 或 CLI 里批准 admission，使 `kinweave-agent` 进入 serve 并从 `:6443` 提供服务。
+- **安装脚本提示 `ADMISSION_PENDING`**：路由器仍在 bootstrap 状态，bridge 已安装但无法注册/暴露；先在管理 App 或 CLI 里批准 admission，使 `kinweave-agent` 进入 serve 并从 `:6443` 提供服务。本机实测若管理端节点（`tailscale status` 中的 `kw-app-dev...`）离线，即使点了批准状态也不会推进；确认管理端在线并等同步，必要时只重启一次 `kinweave-agent`。
 - **`GET /api/v1/model` 返回 401**：桥的 `/etc/kinweave/haos.token` 与 HAOS 插件的机器 API Token 不一致；到插件面板 **设置** 重新复制并更新 Token 文件，再重启桥服务。
 - **桥的 `/health` 或 `/api/v1/model` 502**：HAOS 插件还没安装/没启动，或 OpenWrt 到 HAOS 的 `8098` 端口不通；先确认 `curl http://<haos-ip>:8098/health`。
 
@@ -195,6 +200,13 @@ kinweave-haos/
 
 ## 当前验证状态
 
+真机部署验证（2026-12-19）：
+
+- **HAOS**：Home Assistant 2026.11.2 / Supervisor 2026.12.2 / aarch64；`haos-addon/kinweave_haos` 以 `local_kinweave_haos` 0.1.0 安装并启动，`GET /health` 与带 Token 的 `GET /api/v1/model` 均返回 200；侧栏入口已开启。
+- **OpenWrt**：25.12.2 / aarch64；桥接器 0.1.0 已安装、只读运行；路由器本机 `/healthz`、经桥访问插件 `/health` 与 `/api/v1/model` 均返回 200。
+- **PFNet 暴露**：路由器 `kinweave-agent` 仍为 `ADMISSION_PENDING`（管理端手机节点离线），`kinweavectl phone service add` 尚未完成；桥和插件本身已就绪。
+- **平台约束**：HAOS 无法 clone GitHub，因此通过本地 `/addons`（Samba `addons` 共享）安装；HA 管理员长期访问令牌不能直接调用 `/api/hassio/...`（401），Supervisor 操作通过 HA WebSocket `supervisor/api` 完成。
+
 本地已验证（使用假 Supervisor、假 HA 状态数据和本机运行的真实桥接进程）：
 
 - Python 单元测试覆盖注册表拉取、自动模型、能力推导、服务调用、历史、事件、鉴权、端口隔离、只读模式；
@@ -202,5 +214,3 @@ kinweave-haos/
 - Go 桥接单元测试、`go vet`、`gofmt` 通过，Linux arm64/amd64 交叉编译通过；
 - ShellCheck 通过安装脚本、procd 脚本和 `run.sh`；YAML 配置解析通过；
 - 桥接进程 → 假插件的跨进程验证：模型读取 200、`/ui-api` 隔离 404、只读 POST 405、开启控制后服务调用 200。
-
-尚未在真实 HAOS、真实 OpenWrt 硬件和真实 PFNet 服务准入流程上验收；具体真机步骤见两个子 README。

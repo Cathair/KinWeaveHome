@@ -8,7 +8,7 @@
 |---|---|---|
 | 直连 HAOS（LAN） | `http://<haos-lan-ip>:8098/api/v1/...` | `Authorization: Bearer <token>` |
 | 经 OpenWrt / PFNet | `https://<router-name>:6443/<service-name>/api/v1/...` | 由 kinweave-agent 入口处理；OpenWrt 桥再注入插件 Bearer |
-| Ingress 面板 | HA 侧栏 `KinWeave`（Supervisor 代理到 `:8099`） | HA 登录态；不映射 LAN 端口 |
+| Ingress 面板 | HA 插件页 **Open Web UI**（可开启 **Show in sidebar**；Supervisor 代理到 `:8099`） | HA 登录态；不映射 LAN 端口 |
 
 默认服务名 `HAOS` 的 base path 是 `/haos`，所以经路由器访问的机器 API 默认是：
 
