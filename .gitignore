@@ -4,3 +4,5 @@ __pycache__/
 .gocache-test/
 .gopath/
 .gopath-test/
+simulators/config.json
+simulators/.env

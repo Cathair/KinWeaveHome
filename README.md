@@ -46,7 +46,8 @@ https://<router-name>:6443/haos/api/v1/...
 
 ## 发布包
 
-GitHub 仓库：[Cathair/KinWeaveHome](https://github.com/Cathair/KinWeaveHome)
+GitHub 仓库：[Cathair/KinWeaveHome](https://github.com/Cathair/KinWeaveHome)  
+Gitee（当前 HAOS 网络实测可用）：[Trhe05/kin-weave-home](https://gitee.com/Trhe05/kin-weave-home.git)
 
 `dist/` 中提供两个可直接分发的压缩包（SHA256 见 `dist/SHA256SUMS`）：
 
@@ -76,10 +77,11 @@ GitHub 仓库：[Cathair/KinWeaveHome](https://github.com/Cathair/KinWeaveHome)
 
 两种安装方式任选其一，详见 [haos-addon/README.md](haos-addon/README.md)：
 
-- **仓库 URL**（HAOS 能访问 GitHub 时）：在 HA 的 **设置 → 插件 → 安装插件 → 仓库** 中添加 `https://github.com/Cathair/KinWeaveHome`。仓库根目录已有 `repository.yaml`，HA 会递归扫描到 `haos-addon/kinweave_haos` 这个插件；也可以只把 `haos-addon/` 子目录发布成独立仓库后使用它的 URL；
-- **本地目录**（实测可用；HAOS 无法访问 GitHub 时使用）：把 `haos-addon/kinweave_haos/` 整个复制到 HAOS 的 `/addons/kinweave_haos/`，重新加载 Local add-ons 后安装。实测可以通过已安装的 **Samba share** 插件的 `addons` 共享复制，步骤见 [haos-addon/README.md](haos-addon/README.md) 的“方式 B”。
+- **仓库 URL（Gitee，本机 HAOS 实测可用）**：在 HA 的 **设置 → 插件 → 安装插件 → 仓库** 中添加 `https://gitee.com/Trhe05/kin-weave-home.git`。仓库根目录已有 `repository.yaml`，HA 会递归扫描到 `haos-addon/kinweave_haos` 这个插件；
+- **仓库 URL（GitHub 备用）**：HAOS 能访问 GitHub 时可在同一位置添加 `https://github.com/Cathair/KinWeaveHome`；
+- **本地目录**（备用）：把 `haos-addon/kinweave_haos/` 整个复制到 HAOS 的 `/addons/kinweave_haos/`，重新加载 Local add-ons 后安装。实测可以通过已安装的 **Samba share** 插件的 `addons` 共享复制，步骤见 [haos-addon/README.md](haos-addon/README.md) 的“方式 B”。
 
-> 本次实测 HAOS 2026.11.2 所在网络无法 clone GitHub，添加仓库时报 `git clone ... Connection reset by peer`。遇到此错误时改用本地目录方案；首次安装需要拉取基础镜像并构建，等待几分钟是正常的。
+> 本次实测 HAOS 2026.11.2 无法 clone GitHub（`Connection reset by peer`），但 Gitee URL 已成功安装插件。首次安装需要拉取基础镜像并构建，等待几分钟是正常的。安装后的 Gitee 实例 slug 是 `3116bec8_kinweave_haos`。
 
 安装并启动后：
 
@@ -169,7 +171,7 @@ https://<router-name>:6443/haos/api/v1/model
 
 ## 实机常见问题
 
-- **添加 HA 仓库时报 `git clone ... Connection reset by peer`**：HAOS 到 GitHub 的网络不通，不是仓库内容问题；改用本地方案（复制到 `/addons/kinweave_haos/`，重新加载插件商店后从 Local add-ons 安装）。详见 [haos-addon/README.md](haos-addon/README.md)。
+- **添加 HA 仓库时报 `git clone ... Connection reset by peer`**：HAOS 到 GitHub 的网络不通，不是仓库内容问题；改用 Gitee URL（实测可用），或本地方案（复制到 `/addons/kinweave_haos/`，重新加载插件商店后从 Local add-ons 安装）。详见 [haos-addon/README.md](haos-addon/README.md)。
 - **用管理员长期访问令牌访问 `/api/hassio/...` 返回 401**：HA 2026.11.2 实测如此；长期令牌对 `/api/` 可用，但 Supervisor 管理接口应通过 HA 前端或 HA WebSocket 的 `supervisor/api` 命令访问。
 - **插件侧栏入口没有自动出现**：在插件的 **Show in sidebar** 打开；`ingress_panel` 默认是 false。插件页面本身的 **Open Web UI** 仍可用。
 - **`scp` 报 SFTP/subsystem 错误**：OpenWrt 的 Dropbear 默认没有 SFTP 服务端；用 `scp -O` 或 PuTTY `pscp`。本包安装脚本自身只依赖路由器上已有的 `sh`、`wget`、`sed`、`tr` 等 BusyBox 工具，不依赖 `opkg`/`apk`。
@@ -189,23 +191,38 @@ kinweave-haos/
 │   ├── docs/panel-preview.png
 │   ├── kinweave_haos/               插件实现、Dockerfile、run.sh、Web UI
 │   └── tests/                       假 Supervisor + 单元测试
-└── openwrt-bridge/                  OpenWrt 桥接产物
-    ├── README.md                    桥接器构建/安装/暴露/安全说明
-    ├── Makefile / go.mod            独立 Go 模块，仅依赖标准库
-    ├── cmd/kinweave-haos-bridge/     Go 源码与测试
-    ├── bin/                          arm64 / amd64 预编译 stripped 二进制
-    ├── install-haos-bridge.sh        单文件安装/更新脚本
-    └── files/etc/                    procd 脚本与 env 样例
+├── openwrt-bridge/                  OpenWrt 桥接产物
+│   ├── README.md                    桥接器构建/安装/暴露/安全说明
+│   ├── Makefile / go.mod            独立 Go 模块，仅依赖标准库
+│   ├── cmd/kinweave-haos-bridge/     Go 源码与测试
+│   ├── bin/                          arm64 / amd64 预编译 stripped 二进制
+│   ├── install-haos-bridge.sh        单文件安装/更新脚本
+│   └── files/etc/                    procd 脚本与 env 样例
+└── simulators/                      PC 设备模拟器与实测报告
+    ├── README.md                    使用说明
+    ├── kinweave_device_simulator.py MQTT Discovery 设备模拟器
+    ├── setup_tv_template.py         创建电视 Template media_player helper
+    ├── TEST-REPORT.md               当前适配能力实测结果
+    ├── requirements.txt
+    └── config.example.json
 ```
+
+## 设备模拟器
+
+`simulators/` 提供一套独立于 KinWeave 代码的 HA 测试设备模拟器，当前覆盖开关、人体感应、空调、电视、温湿度、灯、门磁、窗帘、插座、风扇、门锁等 11 个 MQTT 设备（23 个实体）和一个电视 `media_player` 辅助实体。它只走 HA 标准 MQTT Discovery / Template helper，不修改适配层。
+
+- 使用说明：[simulators/README.md](simulators/README.md)
+- 当前实测结果与适配边界：[simulators/TEST-REPORT.md](simulators/TEST-REPORT.md)
 
 ## 当前验证状态
 
 真机部署验证（2026-12-19）：
 
-- **HAOS**：Home Assistant 2026.11.2 / Supervisor 2026.12.2 / aarch64；`haos-addon/kinweave_haos` 以 `local_kinweave_haos` 0.1.0 安装并启动，`GET /health` 与带 Token 的 `GET /api/v1/model` 均返回 200；侧栏入口已开启。
+- **HAOS**：Home Assistant 2026.11.2 / Supervisor 2026.12.2 / aarch64；通过 **Gitee 仓库 URL** 安装并启动 `3116bec8_kinweave_haos` 0.1.0，`GET /health` 与带 Token 的 `GET /api/v1/model` 均返回 200；侧栏入口已开启。此前的本地 `local_kinweave_haos` 实例已卸载。
 - **OpenWrt**：25.12.2 / aarch64；桥接器 0.1.0 已安装、只读运行；路由器本机 `/healthz`、经桥访问插件 `/health` 与 `/api/v1/model` 均返回 200。
 - **PFNet 暴露**：路由器 `kinweave-agent` 仍为 `ADMISSION_PENDING`（管理端手机节点离线），`kinweavectl phone service add` 尚未完成；桥和插件本身已就绪。
-- **平台约束**：HAOS 无法 clone GitHub，因此通过本地 `/addons`（Samba `addons` 共享）安装；HA 管理员长期访问令牌不能直接调用 `/api/hassio/...`（401），Supervisor 操作通过 HA WebSocket `supervisor/api` 完成。
+- **平台约束**：HAOS 无法 clone GitHub，但 Gitee 仓库 URL 实测可安装；本地方案仍作为备用。HA 管理员长期访问令牌不能直接调用 `/api/hassio/...`（401），Supervisor 操作通过 HA WebSocket `supervisor/api` 完成。
+- **适配实测**：模拟 11 个 MQTT 设备 + 1 个 `media_player`，KinWeave 自动纳管 24 个实体；空调、电视、窗帘、风扇、门锁、灯具等的通用能力推导和服务调用已验证，详见 [simulators/TEST-REPORT.md](simulators/TEST-REPORT.md)。
 
 本地已验证（使用假 Supervisor、假 HA 状态数据和本机运行的真实桥接进程）：
 

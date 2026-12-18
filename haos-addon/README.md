@@ -37,11 +37,13 @@ HAOS: 本插件面板 :8099（不映射到 LAN 主机端口）
 
 #### 方式 A：作为 Add-on 仓库 URL
 
-本插件已经放在 `KinWeaveHome` 仓库的 `haos-addon/` 下。直接在 Home Assistant 的 **设置 → 插件 → 安装插件 → 右上角 ⋮ → 仓库** 添加：
+本插件已经放在 `KinWeaveHome` 仓库的 `haos-addon/` 下。直接在 Home Assistant 的 **设置 → 插件 → 安装插件 → 右上角 ⋮ → 仓库** 添加（Gitee 是本机 HAOS 实测可用的地址）：
 
 ```text
-https://github.com/Cathair/KinWeaveHome
+https://gitee.com/Trhe05/kin-weave-home.git
 ```
+
+GitHub 仓库也可作为备用：`https://github.com/Cathair/KinWeaveHome`（需要 HAOS 网络能 clone GitHub）。
 
 仓库根目录已经有 `repository.yaml`，HA 会递归扫描到 `haos-addon/kinweave_haos/config.yaml`，刷新 Add-on 商店后安装 **KinWeave Home Assistant Bridge**。
 
@@ -49,7 +51,7 @@ https://github.com/Cathair/KinWeaveHome
 
 > `repository.yaml` / `config.yaml` 里的 `url` 是插件主页链接，指向本仓库或单仓库地址均可，只影响展示，不影响安装逻辑。
 
-> **网络限制**：实测 HAOS 2026.11.2 无法访问 GitHub，添加仓库时 Supervisor 报 `git clone ... Connection reset by peer`。如果 HAOS 也不能访问 GitHub，请不要用方式 A，改用方式 B。
+> **网络限制**：实测 HAOS 2026.11.2 无法访问 GitHub，添加 GitHub 仓库时 Supervisor 报 `git clone ... Connection reset by peer`；同一环境添加 Gitee URL 可以正常安装。如果 Gitee 仍不可达，再改用方式 B。
 
 #### 方式 B：复制本地目录
 
@@ -200,3 +202,4 @@ haos-addon/
 
 - OpenWrt 桥接器与安装/暴露流程：[../openwrt-bridge/README.md](../openwrt-bridge/README.md)
 - 桥接器源码：[main.go](../openwrt-bridge/cmd/kinweave-haos-bridge/main.go)
+- 设备模拟器与适配实测：[../simulators/README.md](../simulators/README.md)、[../simulators/TEST-REPORT.md](../simulators/TEST-REPORT.md)

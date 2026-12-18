@@ -1,0 +1,12 @@
+{
+  "host": "192.168.1.214",
+  "port": 1883,
+  "username": "kw-sim",
+  "password": "replace-with-your-mqtt-password",
+  "discovery_prefix": "homeassistant",
+  "topic_prefix": "kinweave_sim",
+  "client_id": "kinweave-sim-devices",
+  "dynamic": true,
+  "sensor_interval": 5.0,
+  "motion_interval": 25.0
+}
