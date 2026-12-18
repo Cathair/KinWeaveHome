@@ -373,6 +373,21 @@ case "$REG_HOST" in
 	""|0.0.0.0|"::"|"[::]"|localhost) REG_HOST=127.0.0.1 ;;
 esac
 
+AGENT_STATE=""
+if [ -x /usr/bin/kinweave-agent ] && [ -f /var/lib/kinweave/bootstrap-state.json ]; then
+	AGENT_STATE=$(/usr/bin/kinweave-agent bootstrap-state inspect \
+		--state /var/lib/kinweave/bootstrap-state.json --field status 2>/dev/null || true)
+fi
+
+if [ -n "$AGENT_STATE" ] && [ "$AGENT_STATE" != "BOOTSTRAP_COMPLETE" ]; then
+	say "WARN: kinweave-agent admission state is '$AGENT_STATE'."
+	say "      The bridge is installed, but kinweavectl phone service add will not"
+	say "      work until the router completes admission."
+	say "      Check: /usr/bin/kinweave-agent bootstrap-state inspect \\"
+	say "        --state /var/lib/kinweave/bootstrap-state.json --field status"
+	say ""
+fi
+
 say ""
 say "Installed: /usr/bin/kinweave-haos-bridge + /etc/init.d/kinweave-haos-bridge"
 say "Bridge listen: $LISTEN  (read-only: $READONLY)"

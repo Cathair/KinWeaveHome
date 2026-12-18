@@ -53,6 +53,8 @@ https://github.com/Cathair/KinWeaveHome
 
 把 `kinweave_haos/` 整个目录复制到 HAOS 的 `/addons/`，在插件商店刷新 Local add-ons 后安装。适合先在本机验证，不需要先建 Git 仓库。
 
+> Web UI 安装需要 HA 管理员登录。若要通过 HA REST/Supervisor API 自动化安装，需要管理员用户的长期访问令牌；未认证访问 `/api/` 会返回 401，不能仅凭局域网可达完成安装。
+
 ### 第 2 步：首次启动与获取 Token
 
 安装并启动插件后：

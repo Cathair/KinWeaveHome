@@ -58,9 +58,19 @@ GitHub 仓库：[Cathair/KinWeaveHome](https://github.com/Cathair/KinWeaveHome)
 ### 前置条件
 
 1. HAOS 盒子在 OpenWrt LAN 中有固定可访问地址（例如 `192.168.1.x`）；
-2. OpenWrt 已按项目原有流程加入 PFNet，`kinweave-agent` 正常运行且设备已 admission；
+2. OpenWrt 已按项目原有流程加入 PFNet，`kinweave-agent` 已完成 admission 并处于 serve 模式；
 3. 已有一个可用于 `kinweavectl phone ...` 的管理端 profile 和目标 `router-id`；
-4. 准备一个 HAOS 机器 API Token（部署插件后从面板 **设置** 复制）。
+4. 能登录 HA 管理员账号（或持有管理员长期访问令牌），用于安装插件；
+5. 准备一个 HAOS 机器 API Token（部署插件后从面板 **设置** 复制）。
+
+在路由器上确认 admission 已完成：
+
+```sh
+/usr/bin/kinweave-agent bootstrap-state inspect \
+  --state /var/lib/kinweave/bootstrap-state.json --field status
+```
+
+必须输出 `BOOTSTRAP_COMPLETE`。如果输出 `ADMISSION_PENDING`，说明 `kinweave-agent bootstrap` 仍在等待管理员确认，`:6443` 服务入口尚未启动，此时安装桥可以成功，但 `kinweavectl phone service add` 不会生效；先在管理 App/CLI 中完成 admission。
 
 ### 第 1 步：部署 HAOS 插件
 
@@ -92,10 +102,12 @@ curl -H "Authorization: Bearer <token>" \
 把 Token 保存为本地文件（例如当前目录的 `haos.token`，只有一行 token），然后上传安装脚本、二进制和 Token：
 
 ```bash
-scp openwrt-bridge/install-haos-bridge.sh root@192.168.1.1:/tmp/
-scp openwrt-bridge/bin/kinweave-haos-bridge-arm64-stripped root@192.168.1.1:/tmp/kinweave-haos-bridge
-scp haos.token root@192.168.1.1:/tmp/haos.token
+scp -O openwrt-bridge/install-haos-bridge.sh root@192.168.1.1:/tmp/
+scp -O openwrt-bridge/bin/kinweave-haos-bridge-arm64-stripped root@192.168.1.1:/tmp/kinweave-haos-bridge
+scp -O haos.token root@192.168.1.1:/tmp/haos.token
 ```
+
+> OpenWrt 25.12.2 的 Dropbear 默认没有 SFTP 子系统；OpenSSH 9+ 的 `scp` 默认走 SFTP，会失败。这里使用 `scp -O`（旧 SCP 协议），也可用 PuTTY `pscp`。
 
 在路由器上安装（默认只读）：
 
@@ -152,6 +164,13 @@ https://<router-name>:6443/haos/api/v1/model
 4. 用 `POST /api/v1/services/{domain}/{service}` 验证控制（详见 [API.md](haos-addon/API.md)）。
 
 > **安全提示**：`kinweave-agent` 当前对 service `access-profile` 的成员级强制执行仍存在项目安全模型记录的缺口。桥接器默认只读、插件 `allowed_domains`/`allow_control` 可收窄；在远端服务鉴权（C9/member auth）完成前，不要把控制面开放给不可信网络。
+
+## 实机常见问题
+
+- **`scp` 报 SFTP/subsystem 错误**：OpenWrt 的 Dropbear 默认没有 SFTP 服务端；用 `scp -O` 或 PuTTY `pscp`。本包安装脚本自身只依赖路由器上已有的 `sh`、`wget`、`sed`、`tr` 等 BusyBox 工具，不依赖 `opkg`/`apk`。
+- **安装脚本提示 `ADMISSION_PENDING`**：路由器仍在 bootstrap 状态，bridge 已安装但无法注册/暴露；先在管理 App 或 CLI 里批准 admission，使 `kinweave-agent` 进入 serve 并从 `:6443` 提供服务。
+- **`GET /api/v1/model` 返回 401**：桥的 `/etc/kinweave/haos.token` 与 HAOS 插件的机器 API Token 不一致；到插件面板 **设置** 重新复制并更新 Token 文件，再重启桥服务。
+- **桥的 `/health` 或 `/api/v1/model` 502**：HAOS 插件还没安装/没启动，或 OpenWrt 到 HAOS 的 `8098` 端口不通；先确认 `curl http://<haos-ip>:8098/health`。
 
 ## 目录结构
 

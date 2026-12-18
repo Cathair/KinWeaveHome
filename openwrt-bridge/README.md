@@ -50,8 +50,17 @@ openwrt-bridge/
 1. HAOS 插件已安装并运行；
 2. 路由器能访问 HAOS 的 LAN IP 和插件机器 API 宿主端口（默认 `8098`）；
 3. 已从插件面板 **设置** 复制机器 API Token；
-4. OpenWrt 已按项目原流程加入 PFNet，`kinweave-agent` 正常运行且设备已 admission；
+4. OpenWrt 已按项目原流程加入 PFNet，`kinweave-agent` 已完成 admission 并处于 serve 模式；
 5. 有一个能执行 `kinweavectl phone ...` 的管理端 profile 和 `router-id`。
+
+在路由器上先确认 admission 状态：
+
+```sh
+/usr/bin/kinweave-agent bootstrap-state inspect \
+  --state /var/lib/kinweave/bootstrap-state.json --field status
+```
+
+必须为 `BOOTSTRAP_COMPLETE`。如果是 `ADMISSION_PENDING`，`:6443` 服务入口尚未启动，桥可以安装，但 service add 无法生效；先由管理员在 App/CLI 完成 admission。
 
 ## 构建（可选）
 
@@ -100,10 +109,12 @@ uname -m
 在 PC 上（示例：路由器 `192.168.1.1`，arm64 架构）：
 
 ```sh
-scp install-haos-bridge.sh root@192.168.1.1:/tmp/
-scp bin/kinweave-haos-bridge-arm64-stripped root@192.168.1.1:/tmp/kinweave-haos-bridge
-scp haos.token root@192.168.1.1:/tmp/haos.token
+scp -O install-haos-bridge.sh root@192.168.1.1:/tmp/
+scp -O bin/kinweave-haos-bridge-arm64-stripped root@192.168.1.1:/tmp/kinweave-haos-bridge
+scp -O haos.token root@192.168.1.1:/tmp/haos.token
 ```
+
+> OpenWrt 25.12.2 的 Dropbear 默认没有 SFTP 子系统；OpenSSH 9+ 的 `scp` 默认走 SFTP，会报 subsystem/SFTP 错误。请用 `scp -O`（旧 SCP 协议）或 PuTTY `pscp`。安装脚本本身不需要额外安装软件包。
 
 在路由器上执行（默认只读）：
 
@@ -248,6 +259,14 @@ rm -f /etc/kinweave/haos.env /etc/kinweave/haos.token
 - 上游错误统一返回 502 `upstream_unreachable`，不泄露上游地址和 Token；
 - 非回环监听必须显式 `--allow-nonloopback`，默认拒绝；
 - **重要**：`kinweave-agent` 当前仍存在 service 成员级访问控制缺口。桥接器默认只读，插件侧还有 `allowed_domains` / `allow_control` 两层限制；在远端服务鉴权（C9/member auth）完成前，不要把控制面开放到不可信网络。
+
+## 常见问题
+
+- **`scp` 报 subsystem/SFTP 错误**：OpenWrt 25.12.2 的 Dropbear 默认没有 SFTP 服务端；使用 `scp -O` 或 PuTTY `pscp`，或者自己通过 SSH 把文件 `cat` 到 `/tmp`。
+- **安装后 `/health` 或 `/api/v1/model` 报错、但 `/healthz` 正常**：桥自身在运行，HAOS 插件尚未安装/启动，或 `--upstream` 地址/端口错误；先确认从路由器执行 `curl http://<haos-lan-ip>:8098/health`。
+- **`GET /api/v1/model` 返回 401**：`/etc/kinweave/haos.token` 与插件机器 API Token 不一致。从插件面板 **设置** 重新复制 Token，覆盖该文件并重启桥服务。
+- **安装脚本提示 `ADMISSION_PENDING`**：路由器仍在 bootstrap；桥已装好，但 `kinweave-agent` 的 `:6443` 入口和 service registry 尚未启动。先在管理 App/CLI 完成 admission，再做 service add。
+- **路由器找不到 `opkg`**：本机 OpenWrt 25.12.2 使用 `apk`，且本桥不依赖任何包管理器；所需 BusyBox 工具（`sh`、`wget`、`sed`、`tr`、`logger` 等）已包含在固件中。
 
 ## 测试
 
