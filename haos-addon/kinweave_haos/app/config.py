@@ -16,7 +16,7 @@ from dataclasses import dataclass
 from typing import Any
 
 ADDON_NAME = "KinWeave Home Assistant Bridge"
-ADDON_VERSION = "0.2.0"
+ADDON_VERSION = "0.2.1"
 
 DEFAULT_OPTIONS_FILE = "/data/options.json"
 DEFAULT_DATA_DIR = "/data"

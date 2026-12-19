@@ -13,7 +13,7 @@
 
 <img src="docs/panel-mobile.png" alt="手机版主面板（使用测试假数据渲染）" width="360">
 
-### Web 面板（0.2.0）
+### Web 面板（0.2.1）
 
 主面板现在直接使用 Home Assistant 的真实区域、设备、实体和状态：
 
@@ -23,6 +23,7 @@
 - **真实控制**：灯、开关、空调、风扇、窗帘/阀门、门锁、媒体播放、扫地机等常用设备使用 HA 原生服务调用；其余全部实体、原始服务和设置仍在右上角滑杆图标打开的**管理面板**（`advanced.html`）中；
 - **快捷场景（手机版）**：只列 HA 中真实的 `scene` / `script` 实体；没有场景时不伪造“回家模式”。“全屋全关”只作用于已分配区域的可用关闭控制，未分配设备不会被误触及；电脑/平板版的房间“全关”和原始服务入口仍可使用；
 - **能耗 / 传感器**：功率、电量、温度、湿度取 HA 中可用的传感器；有可用功率传感器时从 HA 历史接口取 24 小时趋势画折线；没有可用功率传感器时显示 `—` 和“暂无功率数据”，不显示假数值；
+- **全屏**：顶部操作栏和房间面板/手机抽屉都带全屏按钮；浏览器允许时直接进入原生全屏，HA 内嵌 iframe 不允许时可自动打开仅包含 KinWeave 面板的独立页面，在新页面再点一次可进入浏览器全屏；
 - **只读**：`allow_control: false` 或被收窄的 domain 会禁用相应控制，并在界面显示只读标记。
 
 完整数据链路：
@@ -69,7 +70,7 @@ GitHub 仓库也可作为备用：`https://github.com/Cathair/KinWeaveHome`（�
 
 > 版本号只显示在插件详情/更新页面，仓库列表本身不显示 add-on 版本。若插件商店仍看不到新版本：HA Supervisor 会缓存仓库索引，先回到插件商店执行“检查更新”/重新加载；必要时在“仓库”列表删除 KinWeave Home 条目后重新添加 Gitee URL，再回到插件商店搜索 **KinWeave Home Assistant Bridge**。重复添加同一 URL 通常不会强制拉取新提交。
 >
-> 如果之前用方式 B（本地目录）装过，商店里还可能同时出现一个来源为 **Local apps** 的旧 `local_kinweave_haos` 条目；它来自 HAOS 上遗留的本地 add-on 目录，不是 Gitee 仓库。请认准 **KinWeave Home（Gitee）** 仓库下的 0.2.0 条目。
+> 如果之前用方式 B（本地目录）装过，商店里还可能同时出现一个来源为 **Local apps** 的旧 `local_kinweave_haos` 条目；它来自 HAOS 上遗留的本地 add-on 目录，不是 Gitee 仓库。请认准 **KinWeave Home（Gitee）** 仓库下的 0.2.1 条目。
 
 > **网络限制**：实测 HAOS 2026.11.2 无法访问 GitHub，添加 GitHub 仓库时 Supervisor 报 `git clone ... Connection reset by peer`；同一环境添加 Gitee URL 可以正常安装。如果 Gitee 仍不可达，再改用方式 B。
 

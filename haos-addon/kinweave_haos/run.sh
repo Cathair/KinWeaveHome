@@ -1,7 +1,7 @@
 #!/command/with-contenv bashio
 set -euo pipefail
 
-bashio::log.info "Starting KinWeave Home Assistant Bridge 0.2.0"
+bashio::log.info "Starting KinWeave Home Assistant Bridge 0.2.1"
 bashio::log.info "Ingress panel: port 8099; machine API: port 8098 (bearer token required)"
 
 if [[ -z "${SUPERVISOR_TOKEN:-}" ]]; then

@@ -43,6 +43,8 @@
     plant: '<path d="M12 21V9M12 9c0-4 3-6 6-6 0 4-2 6-6 6ZM12 13c0-3-2-5-5-5 0 3 2 5 5 5ZM12 17c0-2 2-4 4-4 0 3-1 4-4 4Z"/>',
     phone: '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 19h2"/>',
     monitor: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+    expand: '<path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/>',
+    compress: '<path d="M8 3v5H3M16 3v5h5M8 21v-5H3M16 21v-5h5"/>',
     lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
     tv: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
     sensor: '<circle cx="12" cy="12" r="8"/><path d="M8 12h8M12 8v8"/>',
@@ -270,6 +272,7 @@
   let pollTimer = null;
   let pollingStarted = false;
   let controlsBound = false;
+  let fullscreenBound = false;
 
   function iconSvg(name) {
     return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICON_PATHS[name] || ""}</svg>`;
@@ -1743,6 +1746,63 @@
     });
   }
 
+  function updateFullscreenControls() {
+    const active = Boolean(document.fullscreenElement);
+    const label = active ? "退出全屏" : "全屏";
+    document.querySelectorAll("[data-fullscreen]").forEach((button) => {
+      const icon = button.querySelector(".inline-icon, [data-icon]");
+      if (icon) icon.innerHTML = iconSvg(active ? "compress" : "expand");
+      button.setAttribute("aria-label", label);
+      button.setAttribute("title", label);
+    });
+  }
+
+  async function toggleFullscreen() {
+    if (document.fullscreenElement) {
+      try {
+        await document.exitFullscreen();
+      } catch (error) {
+        showToast("退出全屏失败", "error");
+      }
+      return;
+    }
+    const root = document.documentElement;
+    try {
+      if (root.requestFullscreen) {
+        await root.requestFullscreen();
+        return;
+      }
+      throw new Error("unsupported");
+    } catch (error) {
+      // Home Assistant may embed the panel in an iframe without the
+      // allowfullscreen policy. The independent tab has no HA chrome and is
+      // the most reliable fallback; a second click there enters true
+      // browser fullscreen.
+      if (window.top !== window.self) {
+        const opened = window.open(window.location.href, "_blank");
+        if (opened) {
+          try { opened.opener = null; } catch (ignored) { /* noop */ }
+          showToast("已在新窗口打开 KinWeave 面板", "success");
+        } else {
+          showToast("浏览器阻止了新窗口，请允许弹窗后再试", "error");
+        }
+      } else {
+        showToast("当前浏览器不支持全屏，请使用 F11 或浏览器全屏菜单", "info");
+      }
+    }
+  }
+
+  function bindFullscreenControls() {
+    if (fullscreenBound) return;
+    fullscreenBound = true;
+    document.querySelectorAll("[data-fullscreen]").forEach((button) => {
+      button.addEventListener("click", toggleFullscreen);
+    });
+    document.addEventListener("fullscreenchange", updateFullscreenControls);
+    document.addEventListener("webkitfullscreenchange", updateFullscreenControls);
+    updateFullscreenControls();
+  }
+
   function formatClock(timeZone, date = new Date()) {
     try {
       return new Intl.DateTimeFormat("zh-CN", {
@@ -1769,6 +1829,7 @@
 
   async function init() {
     bindControls();
+    bindFullscreenControls();
     try {
       state.settings = await api("/v1/settings");
     } catch (error) {

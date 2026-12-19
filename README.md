@@ -55,7 +55,7 @@ Gitee（当前 HAOS 网络实测可用）：[Trhe05/kin-weave-home](https://gite
 
 `dist/` 中提供两个可直接分发的压缩包（SHA256 见 `dist/SHA256SUMS`）：
 
-- [kinweave-haos-addon-0.2.0.zip](dist/kinweave-haos-addon-0.2.0.zip)：独立的 HAOS Add-on 仓库（可直接作为本地/远程仓库使用，含新主面板 / 手机版 / 管理面板）；
+- [kinweave-haos-addon-0.2.1.zip](dist/kinweave-haos-addon-0.2.1.zip)：独立的 HAOS Add-on 仓库（可直接作为本地/远程仓库使用，含新主面板 / 手机版 / 管理面板）；
 - [kinweave-haos-bridge-openwrt-0.1.0.zip](dist/kinweave-haos-bridge-openwrt-0.1.0.zip)：OpenWrt 桥接器源码、procd 脚本、安装脚本和 arm64/amd64 二进制。
 
 ## 部署步骤（完整链路）
@@ -243,9 +243,9 @@ kinweave-haos/
 
 真机部署验证（2026-12-19）：
 
-- **HAOS**：Home Assistant 2026.11.2 / Supervisor 2026.12.2 / aarch64；通过 **Gitee 仓库 URL** 安装的 `3116bec8_kinweave_haos` 当前已升级到 **0.2.0** 并启动，`GET /health` 与带 Token 的 `GET /api/v1/model` 返回 200；`ingress_panel` 已开启。0.2.0 新版真实 Ingress 面板已用无头 Chrome 打开：桌面版显示真实 5 个区域标签（4 个 HA 区域 + 未分配）和 3D 标注，手机尺寸自动进入 `/mobile?view=mobile`，无控制台错误。
-- **HA 仓库缓存**：本次实测中，Supervisor 仓库索引缓存了旧的 0.1.0 元数据；通过 HA WebSocket 的 `supervisor/api` 调用 `POST /store/reload` 后，商店立即显示 0.2.0。仓库列表“网址”列来自 `repository.yaml` 的 `url` 字段（项目主页），不是 git 拉取源；当前来源确认是 Gitee。商店里另有一个来源为 Local apps 的旧 `local_kinweave_haos` 条目（0.1.0），是之前本地目录方式遗留，不是 Gitee 仓库；升级/安装时请认准 KinWeave Home（Gitee）下的 0.2.0 条目。
-- **OpenWrt**：25.12.2 / aarch64；桥接器 0.1.0 已安装、只读运行；路由器本机 `/healthz`、经桥访问插件 `/health` 返回 200，插件侧为 0.2.0。
+- **HAOS**：Home Assistant 2026.11.2 / Supervisor 2026.12.2 / aarch64；通过 **Gitee 仓库 URL** 安装的 `3116bec8_kinweave_haos` 当前已升级到 **0.2.1** 并启动，`GET /health` 与带 Token 的 `GET /api/v1/model` 返回 200；`ingress_panel` 已开启。0.2.1 新版真实 Ingress 面板已用无头 Chrome 打开：桌面版显示真实 5 个区域标签（4 个 HA 区域 + 未分配）和 3D 标注，手机尺寸自动进入 `/mobile?view=mobile`，无控制台错误。
+- **HA 仓库缓存**：本次实测中，Supervisor 仓库索引缓存了旧的 0.1.0 元数据；通过 HA WebSocket 的 `supervisor/api` 调用 `POST /store/reload` 后，商店立即显示 0.2.1。仓库列表“网址”列来自 `repository.yaml` 的 `url` 字段（项目主页），不是 git 拉取源；当前来源确认是 Gitee。商店里另有一个来源为 Local apps 的旧 `local_kinweave_haos` 条目（0.1.0），是之前本地目录方式遗留，不是 Gitee 仓库；升级/安装时请认准 KinWeave Home（Gitee）下的 0.2.1 条目。
+- **OpenWrt**：25.12.2 / aarch64；桥接器 0.1.0 已安装、只读运行；路由器本机 `/healthz`、经桥访问插件 `/health` 返回 200，插件侧为 0.2.1。
 - **PFNet 暴露**：路由器 `kinweave-agent` 仍为 `ADMISSION_PENDING`（管理端手机节点离线），`kinweavectl phone service add` 尚未完成；桥和插件本身已就绪。
 - **平台约束**：HAOS 无法 clone GitHub，但 Gitee 仓库 URL 实测可安装；本地方案仍作为备用。HA 管理员长期访问令牌不能直接调用 `/api/hassio/...`（401），Supervisor 操作通过 HA WebSocket `supervisor/api` 完成。
 - **适配实测**：模拟 11 个 MQTT 设备 + 1 个 `media_player`，KinWeave 自动纳管 24 个实体；空调、电视、窗帘、风扇、门锁、灯具等的通用能力推导和服务调用已验证，详见 [simulators/TEST-REPORT.md](simulators/TEST-REPORT.md)。

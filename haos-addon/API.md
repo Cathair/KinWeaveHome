@@ -44,7 +44,7 @@ Token 可以在插件的 Add-on 配置里设置；留空时自动生成并保存
 不需要 Token。返回插件版本与 UTC 时间，供 OpenWrt / Supervisor watchdog 使用：
 
 ```json
-{"status":"ok","name":"KinWeave Home Assistant Bridge","version":"0.2.0","utc":"2026-12-18T12:00:00.000Z"}
+{"status":"ok","name":"KinWeave Home Assistant Bridge","version":"0.2.1","utc":"2026-12-18T12:00:00.000Z"}
 ```
 
 ### `GET /api/v1/info`

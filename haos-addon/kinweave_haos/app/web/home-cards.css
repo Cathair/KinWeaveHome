@@ -235,7 +235,15 @@ a.icon-button {
   opacity: 0.5;
 }
 
+.control-list {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: 10px;
+}
+
 .sensor-section {
+  flex-shrink: 0;
   margin-top: 16px;
   padding-top: 13px;
   border-top: 1px solid rgba(154, 135, 106, 0.14);
