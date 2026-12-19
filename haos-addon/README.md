@@ -65,7 +65,9 @@ GitHub 仓库也可作为备用：`https://github.com/Cathair/KinWeaveHome`（�
 
 如果你只分发 `haos-addon/` 子目录，也可以把该子目录单独作为一个 Git 仓库（它的根目录也有自己的 `repository.yaml`），然后添加该仓库 URL。无论用哪种方式，**被添加为仓库的那个目录根部必须有 `repository.yaml`**；当前 monorepo 里更深层的普通子目录 URL 不能直接当作 HA 仓库使用。
 
-> `repository.yaml` / `config.yaml` 里的 `url` 是插件主页链接，指向本仓库或单仓库地址均可，只影响展示，不影响安装逻辑。
+> `repository.yaml` / `config.yaml` 里的 `url` 是插件主页链接，指向本仓库或单仓库地址均可，只影响展示，不影响安装逻辑。仓库列表里的“网址”列显示的就是这个字段，不是实际 clone 源；实际拉取源以添加仓库时输入的 URL 为准。
+
+> 版本号只显示在插件详情/更新页面，仓库列表本身不显示 add-on 版本。若插件商店仍看不到新版本：HA Supervisor 会缓存仓库索引，先回到插件商店执行“检查更新”/重新加载；必要时在“仓库”列表删除 KinWeave Home 条目后重新添加 Gitee URL，再回到插件商店搜索 **KinWeave Home Assistant Bridge**。重复添加同一 URL 通常不会强制拉取新提交。
 
 > **网络限制**：实测 HAOS 2026.11.2 无法访问 GitHub，添加 GitHub 仓库时 Supervisor 报 `git clone ... Connection reset by peer`；同一环境添加 Gitee URL 可以正常安装。如果 Gitee 仍不可达，再改用方式 B。
 

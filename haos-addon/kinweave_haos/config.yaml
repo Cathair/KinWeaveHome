@@ -4,7 +4,7 @@ slug: "kinweave_haos"
 description: >-
   Stable, device-agnostic KinWeave API plus a responsive panel for Home Assistant
   rooms, devices, entities and service calls.
-url: "https://github.com/Cathair/KinWeaveHome/tree/main/haos-addon/kinweave_haos"
+url: "https://gitee.com/Trhe05/kin-weave-home/tree/main/haos-addon/kinweave_haos"
 arch:
   - aarch64
   - amd64
