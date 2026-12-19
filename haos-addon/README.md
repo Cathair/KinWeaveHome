@@ -68,6 +68,8 @@ GitHub 仓库也可作为备用：`https://github.com/Cathair/KinWeaveHome`（�
 > `repository.yaml` / `config.yaml` 里的 `url` 是插件主页链接，指向本仓库或单仓库地址均可，只影响展示，不影响安装逻辑。仓库列表里的“网址”列显示的就是这个字段，不是实际 clone 源；实际拉取源以添加仓库时输入的 URL 为准。
 
 > 版本号只显示在插件详情/更新页面，仓库列表本身不显示 add-on 版本。若插件商店仍看不到新版本：HA Supervisor 会缓存仓库索引，先回到插件商店执行“检查更新”/重新加载；必要时在“仓库”列表删除 KinWeave Home 条目后重新添加 Gitee URL，再回到插件商店搜索 **KinWeave Home Assistant Bridge**。重复添加同一 URL 通常不会强制拉取新提交。
+>
+> 如果之前用方式 B（本地目录）装过，商店里还可能同时出现一个来源为 **Local apps** 的旧 `local_kinweave_haos` 条目；它来自 HAOS 上遗留的本地 add-on 目录，不是 Gitee 仓库。请认准 **KinWeave Home（Gitee）** 仓库下的 0.2.0 条目。
 
 > **网络限制**：实测 HAOS 2026.11.2 无法访问 GitHub，添加 GitHub 仓库时 Supervisor 报 `git clone ... Connection reset by peer`；同一环境添加 Gitee URL 可以正常安装。如果 Gitee 仍不可达，再改用方式 B。
 
