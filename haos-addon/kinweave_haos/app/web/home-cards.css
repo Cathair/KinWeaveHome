@@ -1,0 +1,402 @@
+/* Shared real-entity controls for the desktop and mobile KinWeave panels. */
+
+[hidden] {
+  display: none !important;
+}
+
+a.icon-button {
+  color: inherit;
+  text-decoration: none;
+}
+
+.device-card.switch {
+  --switch-on: #819b73;
+}
+
+.device-card.cover,
+.device-card.valve {
+  --switch-on: #a18a68;
+}
+
+.device-card.lock,
+.device-card.vacuum {
+  --switch-on: #7c986f;
+}
+
+.device-card.media {
+  --switch-on: #6f86a4;
+}
+
+.device-card.water {
+  --switch-on: #528cba;
+}
+
+.device-card.humidifier {
+  --switch-on: #7195ab;
+}
+
+.device-card.siren {
+  --switch-on: #b4823f;
+}
+
+.device-card.is-on.switch .device-icon {
+  color: #6f8c64;
+  background: #eef4eb;
+}
+
+.device-card.is-on.cover .device-icon,
+.device-card.is-on.valve .device-icon {
+  color: #9a7f5b;
+  background: #f4eee5;
+}
+
+.device-card.is-on.lock .device-icon,
+.device-card.is-on.vacuum .device-icon {
+  color: #6f8c64;
+  background: #eef4eb;
+}
+
+.device-card.is-on.media .device-icon {
+  color: #5d7899;
+  background: #eef3f9;
+}
+
+.device-card.is-on.water .device-icon,
+.device-card.is-on.humidifier .device-icon {
+  color: #4a84b3;
+  background: #eaf4fc;
+}
+
+.device-card.is-on.siren .device-icon {
+  color: #ad7c39;
+  background: #fbf1df;
+}
+
+.device-card.is-unavailable .device-icon {
+  opacity: 0.58;
+}
+
+.device-card.is-unavailable .device-name,
+.device-card.is-unavailable .device-status {
+  color: #a49b8e;
+}
+
+.device-card.is-unavailable .switch {
+  opacity: 0.55;
+}
+
+.device-card.is-highlighted,
+.sensor-tile.is-highlighted {
+  outline: 2px solid rgba(197, 138, 63, 0.48);
+  outline-offset: 3px;
+  box-shadow: 0 14px 32px rgba(92, 70, 43, 0.14);
+}
+
+.mini-device.is-on.switch,
+.mini-device.is-on.lock,
+.mini-device.is-on.vacuum {
+  color: #6f8c64;
+  background: #eef4eb;
+}
+
+.mini-device.is-on.cover,
+.mini-device.is-on.valve {
+  color: #9a7f5b;
+  background: #f4eee5;
+}
+
+.mini-device.is-on.media {
+  color: #5d7899;
+  background: #eef3f9;
+}
+
+.mini-device.is-on.water,
+.mini-device.is-on.humidifier {
+  color: #4a84b3;
+  background: #eaf4fc;
+}
+
+.mini-device.is-on.siren {
+  color: #ad7c39;
+  background: #fbf1df;
+}
+
+.switch:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.pill-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.42;
+}
+
+.mini-control:disabled,
+.fan-pill:disabled,
+.stepper:disabled,
+.slider-row input:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.marker-pin {
+  min-width: 0;
+}
+
+.marker-copy {
+  min-width: 0;
+  max-width: 156px;
+}
+
+.marker-name {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.marker-state {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 0 2px;
+}
+
+.action-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 0 13px;
+  border: 1px solid rgba(154, 135, 106, 0.22);
+  border-radius: 999px;
+  color: #6e614f;
+  background: rgba(255, 255, 255, 0.62);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.action-button:hover {
+  border-color: rgba(154, 135, 106, 0.38);
+  background: rgba(255, 255, 255, 0.86);
+}
+
+.action-button:active {
+  transform: scale(0.97);
+}
+
+.action-button[disabled] {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.select-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 0 2px;
+  color: #978e82;
+  font-size: 10.5px;
+  letter-spacing: 0.02em;
+}
+
+.select-label {
+  flex: 0 0 auto;
+}
+
+.control-select {
+  flex: 1;
+  min-width: 0;
+  height: 34px;
+  padding: 0 28px 0 11px;
+  border: 1px solid rgba(154, 135, 106, 0.2);
+  border-radius: 12px;
+  color: #5d5347;
+  background-color: rgba(255, 255, 255, 0.62);
+  font-size: 11px;
+  outline: none;
+}
+
+.control-select:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.sensor-section {
+  margin-top: 16px;
+  padding-top: 13px;
+  border-top: 1px solid rgba(154, 135, 106, 0.14);
+}
+
+.sensor-heading {
+  margin: 0 2px 9px;
+  color: #9c9183;
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+}
+
+.sensor-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.sensor-tile {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  padding: 10px 11px;
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  border-radius: 17px;
+  background: rgba(255, 255, 255, 0.55);
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.sensor-tile.is-active {
+  background: rgba(255, 252, 246, 0.9);
+}
+
+.sensor-tile.is-unavailable {
+  opacity: 0.58;
+}
+
+.sensor-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  color: #9a8b77;
+  background: #f2ece3;
+  font-size: 14px;
+}
+
+.sensor-tile.is-active .sensor-icon {
+  color: #b17f3f;
+  background: #fbf1df;
+}
+
+.sensor-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.sensor-name {
+  overflow: hidden;
+  color: #81776a;
+  font-size: 9.5px;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sensor-value {
+  overflow: hidden;
+  color: #403a33;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.room-empty {
+  padding: 26px 18px;
+  color: #998f81;
+  font-size: 12px;
+  line-height: 1.8;
+  text-align: center;
+}
+
+.room-grid > .room-empty {
+  grid-column: 1 / -1;
+}
+
+.room-tabs {
+  justify-content: safe center;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.room-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.room-tabs-empty {
+  color: #9a9084;
+  font-size: 11px;
+}
+
+.quick-scenes.is-single {
+  grid-template-columns: 1fr;
+}
+
+.energy-card.is-empty .energy-value {
+  color: #a29787;
+  font-size: 34px;
+}
+
+.readonly-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 7px;
+  padding: 3px 8px;
+  border: 1px solid rgba(126, 100, 65, 0.16);
+  border-radius: 999px;
+  color: #8b6c45;
+  background: rgba(126, 100, 65, 0.08);
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  vertical-align: middle;
+}
+
+.home-error {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  z-index: 60;
+  max-width: calc(100vw - 36px);
+  padding: 10px 16px;
+  border: 1px solid rgba(150, 92, 53, 0.24);
+  border-radius: 999px;
+  color: #7a3c1f;
+  background: rgba(252, 238, 226, 0.96);
+  box-shadow: 0 12px 28px rgba(91, 58, 28, 0.16);
+  font-size: 11.5px;
+  line-height: 1.4;
+  text-align: center;
+  transform: translateX(-50%);
+}
+
+.toast.error {
+  background: #f9e9dc;
+  color: #7a3c1f;
+}
+
+@media (max-width: 360px) {
+  .sensor-grid {
+    grid-template-columns: 1fr;
+  }
+}

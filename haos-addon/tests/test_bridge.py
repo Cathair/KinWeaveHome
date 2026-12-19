@@ -307,6 +307,33 @@ class BridgeTests(unittest.TestCase):
             self.assertEqual(status, 200)
             self.assertIn("text/html", content_type)
             self.assertIn(b"KinWeave", raw)
+            self.assertIn(b"home-core.js", raw)
+
+            status, _, raw, content_type = request(f"{ui}/mobile")
+            self.assertEqual(status, 200)
+            self.assertIn("text/html", content_type)
+            self.assertIn(b"roomSheet", raw)
+            self.assertIn(b"quickScenes", raw)
+
+            status, _, raw, content_type = request(f"{ui}/advanced")
+            self.assertEqual(status, 200)
+            self.assertIn("text/html", content_type)
+            self.assertIn("全部实体".encode("utf-8"), raw)
+
+            status, _, raw, content_type = request(f"{ui}/home-core.js")
+            self.assertEqual(status, 200)
+            self.assertIn("javascript", content_type)
+            self.assertIn(b"window.KWHome", raw)
+
+            status, _, raw, content_type = request(f"{ui}/home-cards.css")
+            self.assertEqual(status, 200)
+            self.assertIn("text/css", content_type)
+            self.assertIn(b".sensor-tile", raw)
+
+            status, _, raw, content_type = request(f"{ui}/floorplan.svg")
+            self.assertEqual(status, 200)
+            self.assertIn("image/svg+xml", content_type)
+            self.assertIn(b"<svg", raw)
 
             status, payload, _, _ = request(f"{ui}/ui-api/v1/settings")
             self.assertEqual(status, 200)

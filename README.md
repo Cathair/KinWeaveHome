@@ -2,14 +2,18 @@
 
 本目录是可直接分发的 HAOS × OpenWrt 交付包，包含两个可独立安装/发布的产物：
 
-| 目录 | 产物 | README |
-|---|---|---|
-| `haos-addon/` | Home Assistant Add-on 仓库：机器 API + Ingress 面板 | [haos-addon/README.md](haos-addon/README.md) |
+| 目录                | 产物                                                   | README                                              |
+| ------------------- | ------------------------------------------------------ | --------------------------------------------------- |
+| `haos-addon/`     | Home Assistant Add-on 仓库：机器 API + Ingress 面板    | [haos-addon/README.md](haos-addon/README.md)         |
 | `openwrt-bridge/` | OpenWrt 桥接器源码、procd 脚本、安装脚本和预编译二进制 | [openwrt-bridge/README.md](openwrt-bridge/README.md) |
 
 面板预览：
 
-![面板预览（测试假数据渲染）](haos-addon/docs/panel-preview.png)
+![桌面主面板（测试假数据渲染）](haos-addon/docs/panel-preview.png)
+
+![房间面板（测试假数据渲染）](haos-addon/docs/panel-room.png)
+
+<img src="haos-addon/docs/panel-mobile.png" alt="手机版主面板（测试假数据渲染）" width="360">
 
 ## 整体链路
 
@@ -31,12 +35,12 @@ HAOS: 插件自带响应式面板 :8099
 
 端口/地址约定：
 
-| 组件 | 监听/地址 | 是否对外 |
-|---|---|---|
-| HAOS 插件机器 API | `0.0.0.0:8098`（映射到 HA 宿主 8098） | LAN 可达，Bearer Token 保护 |
-| HAOS 插件面板 | 容器 `:8099`，由 HA Ingress 代理 | 不映射宿主端口；经 HA 登录态访问 |
-| OpenWrt 桥接器 | `127.0.0.1:8097` | 仅路由器本机回环 |
-| PFNet 服务入口 | kinweave-agent 的 `:6443` | 沿用项目现有单入口 |
+| 组件              | 监听/地址                               | 是否对外                         |
+| ----------------- | --------------------------------------- | -------------------------------- |
+| HAOS 插件机器 API | `0.0.0.0:8098`（映射到 HA 宿主 8098） | LAN 可达，Bearer Token 保护      |
+| HAOS 插件面板     | 容器 `:8099`，由 HA Ingress 代理      | 不映射宿主端口；经 HA 登录态访问 |
+| OpenWrt 桥接器    | `127.0.0.1:8097`                      | 仅路由器本机回环                 |
+| PFNet 服务入口    | kinweave-agent 的 `:6443`             | 沿用项目现有单入口               |
 
 OpenWrt 侧没有新增 PFNet 监听端口。桥只是正常 service 的本地 backend，App 看到的仍是标准地址：
 
@@ -46,12 +50,12 @@ https://<router-name>:6443/haos/api/v1/...
 
 ## 发布包
 
-GitHub 仓库：[Cathair/KinWeaveHome](https://github.com/Cathair/KinWeaveHome)  
+GitHub 仓库：[Cathair/KinWeaveHome](https://github.com/Cathair/KinWeaveHome)
 Gitee（当前 HAOS 网络实测可用）：[Trhe05/kin-weave-home](https://gitee.com/Trhe05/kin-weave-home.git)
 
 `dist/` 中提供两个可直接分发的压缩包（SHA256 见 `dist/SHA256SUMS`）：
 
-- [kinweave-haos-addon-0.1.0.zip](dist/kinweave-haos-addon-0.1.0.zip)：独立的 HAOS Add-on 仓库（可直接作为本地/远程仓库使用）；
+- [kinweave-haos-addon-0.2.0.zip](dist/kinweave-haos-addon-0.2.0.zip)：独立的 HAOS Add-on 仓库（可直接作为本地/远程仓库使用，含新主面板 / 手机版 / 管理面板）；
 - [kinweave-haos-bridge-openwrt-0.1.0.zip](dist/kinweave-haos-bridge-openwrt-0.1.0.zip)：OpenWrt 桥接器源码、procd 脚本、安装脚本和 arm64/amd64 二进制。
 
 ## 部署步骤（完整链路）
@@ -86,7 +90,7 @@ Gitee（当前 HAOS 网络实测可用）：[Trhe05/kin-weave-home](https://gite
 安装并启动后：
 
 1. 在插件页面点 **Open Web UI**；如果需要侧栏入口，在插件页打开 **Show in sidebar**（插件信息里的 `ingress_panel` 默认为 false，本次实测环境已开启）；
-2. 进入 **设置**，复制 **机器 API Token**；
+2. 打开主面板右上角的滑杆图标进入**管理面板 → 设置**，复制 **机器 API Token**；
 3. 在除 HAOS 外的电脑/路由器上验证：
 
 ```bash
@@ -190,8 +194,10 @@ kinweave-haos/
 │   ├── repository.yaml
 │   ├── README.md                    插件安装/配置/部署说明
 │   ├── API.md                       机器 API 契约
-│   ├── docs/panel-preview.png
-│   ├── kinweave_haos/               插件实现、Dockerfile、run.sh、Web UI
+│   ├── docs/panel-preview.png       桌面主面板截图（测试数据）
+│   ├── docs/panel-room.png          房间控制面板截图（测试数据）
+│   ├── docs/panel-mobile.png        手机主面板截图（测试数据）
+│   ├── kinweave_haos/               插件实现、Dockerfile、run.sh、Web UI（桌面/手机/管理）
 │   └── tests/                       假 Supervisor + 单元测试
 ├── openwrt-bridge/                  OpenWrt 桥接产物
 │   ├── README.md                    桥接器构建/安装/暴露/安全说明
@@ -235,6 +241,8 @@ kinweave-haos/
 
 ## 当前验证状态
 
+> 下面的真机记录来自 0.1.0。0.2.0 的新主面板 / 手机版 / 管理面板已在本地用假 HA 服务和实际 HA 模型快照验证；HAOS 实例更新到 0.2.0 后仍建议按同样步骤做一次真机确认。
+
 真机部署验证（2026-12-19）：
 
 - **HAOS**：Home Assistant 2026.11.2 / Supervisor 2026.12.2 / aarch64；通过 **Gitee 仓库 URL** 安装并启动 `3116bec8_kinweave_haos` 0.1.0，`GET /health` 与带 Token 的 `GET /api/v1/model` 均返回 200；侧栏入口已开启。此前的本地 `local_kinweave_haos` 实例已卸载。
@@ -247,7 +255,8 @@ kinweave-haos/
 本地已验证（使用假 Supervisor、假 HA 状态数据和本机运行的真实桥接进程）：
 
 - Python 单元测试覆盖注册表拉取、自动模型、能力推导、服务调用、历史、事件、鉴权、端口隔离、只读模式；
-- 无头 Chrome 实际渲染房间/服务/设置页面，并通过页面表单调用服务返回成功；
+- 无头 Chrome 实际渲染新版桌面 / 手机主面板与管理面板；验证真实房间/设备/传感器映射、3D 房间/设备标注、设备控制与场景/全屋关闭服务请求、手机抽屉、电脑/手机切换、只读模式和加载错误提示；
+- 新版主面板使用实际 HA 模型快照（4 个区域、32 台设备、134 个实体）和假 HA 服务验证，所有房间/设备内容来自模型而非预览占位数据；
 - Go 桥接单元测试、`go vet`、`gofmt` 通过，Linux arm64/amd64 交叉编译通过；
 - ShellCheck 通过安装脚本、procd 脚本和 `run.sh`；YAML 配置解析通过；
 - 桥接进程 → 假插件的跨进程验证：模型读取 200、`/ui-api` 隔离 404、只读 POST 405、开启控制后服务调用 200。

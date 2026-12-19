@@ -41,6 +41,17 @@ STATIC_FILES = {
     "/index.html": ("index.html", "text/html; charset=utf-8"),
     "/app.js": ("app.js", "text/javascript; charset=utf-8"),
     "/style.css": ("style.css", "text/css; charset=utf-8"),
+    "/home-core.js": ("home-core.js", "text/javascript; charset=utf-8"),
+    "/home-cards.css": ("home-cards.css", "text/css; charset=utf-8"),
+    "/mobile": ("mobile.html", "text/html; charset=utf-8"),
+    "/mobile.html": ("mobile.html", "text/html; charset=utf-8"),
+    "/mobile.js": ("mobile.js", "text/javascript; charset=utf-8"),
+    "/mobile.css": ("mobile.css", "text/css; charset=utf-8"),
+    "/floorplan.svg": ("floorplan.svg", "image/svg+xml"),
+    "/advanced": ("advanced.html", "text/html; charset=utf-8"),
+    "/advanced.html": ("advanced.html", "text/html; charset=utf-8"),
+    "/advanced.js": ("advanced.js", "text/javascript; charset=utf-8"),
+    "/advanced.css": ("advanced.css", "text/css; charset=utf-8"),
     "/favicon.svg": ("favicon.svg", "image/svg+xml"),
 }
 

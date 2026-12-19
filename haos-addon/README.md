@@ -7,7 +7,23 @@
 - **自动适配**：设备、实体、区域全部从 HA 注册表和状态动态生成，新增普通 HA 设备不需要改插件代码；任何已注册的 HA 服务都能通过通用服务调用接口执行；
 - **OpenWrt 配套桥接**：由 [install-haos-bridge.sh](../openwrt-bridge/install-haos-bridge.sh) 安装的新 procd 脚本/小二进制，把本插件 API 接到现有 kinweave-agent 的单入口 `:6443` 暴露体系。
 
-![面板预览（使用测试假数据渲染）](docs/panel-preview.png)
+![桌面主面板（使用测试假数据渲染）](docs/panel-preview.png)
+
+![房间面板（使用测试假数据渲染）](docs/panel-room.png)
+
+<img src="docs/panel-mobile.png" alt="手机版主面板（使用测试假数据渲染）" width="360">
+
+### Web 面板（0.2.0）
+
+主面板现在直接使用 Home Assistant 的真实区域、设备、实体和状态：
+
+- **电脑 / 平板**：3D 住宅示意图 + 房间/设备标注；点击房间打开侧卡，底部房间标签、温湿度、功率和场景状态随 HA 状态刷新；
+- **手机**：房间卡片 + 底部设备抽屉，不加载 3D 房屋；手机尺寸自动进入手机版，也可在右上角手动切换电脑版；
+- **房间映射**：8 个视觉槽位只用于 3D 示意图，按 HA 区域名称/别名匹配；未匹配区域按顺序落位，超过 8 个仍可在房间标签/卡片中选择；未分配设备显示为“未分配”分组；
+- **真实控制**：灯、开关、空调、风扇、窗帘/阀门、门锁、媒体播放、扫地机等常用设备使用 HA 原生服务调用；其余全部实体、原始服务和设置仍在右上角滑杆图标打开的**管理面板**（`advanced.html`）中；
+- **快捷场景（手机版）**：只列 HA 中真实的 `scene` / `script` 实体；没有场景时不伪造“回家模式”。“全屋全关”只作用于已分配区域的可用关闭控制，未分配设备不会被误触及；电脑/平板版的房间“全关”和原始服务入口仍可使用；
+- **能耗 / 传感器**：功率、电量、温度、湿度取 HA 中可用的传感器；有可用功率传感器时从 HA 历史接口取 24 小时趋势画折线；没有可用功率传感器时显示 `—` 和“暂无功率数据”，不显示假数值；
+- **只读**：`allow_control: false` 或被收窄的 domain 会禁用相应控制，并在界面显示只读标记。
 
 完整数据链路：
 
@@ -73,7 +89,7 @@ GitHub 仓库也可作为备用：`https://github.com/Cathair/KinWeaveHome`（�
 安装并启动插件后：
 
 1. 在插件页面点 **Open Web UI**；如果需要侧栏入口，在插件页打开 **Show in sidebar**（`ingress_panel` 默认为 false；本次实测环境已开启）。`panel_admin: true` 表示默认仅管理员可见；
-2. 打开 **设置**，复制 **机器 API Token**：
+2. 打开主面板右上角的滑杆图标进入**管理面板 → 设置**，复制 **机器 API Token**：
    - 不配置时插件会自动生成并保存到 `/data/api_token`；
    - 也可以在插件的 **配置** 里填 `api_token` 固定下来；
 3. 确认 HAOS 盒子在路由器 LAN 上的 IP。
@@ -143,9 +159,9 @@ PC 端也可以使用 [../setup/README.md](../setup/README.md) 的引导脚本�
 2. 用 REST 读取实时 states 和服务目录；
 3. 按 entity registry 的 `device_id` / `area_id` 归组；实体的区域缺失时回退到设备区域；
 4. 根据 domain、attributes 和 `supported_features` 位掩码推导 `capabilities`（如 `set_brightness`、`set_position`、`set_temperature`），不写死任何设备/集成名称；
-5. 遇到未知 domain 也照样返回实体和属性，并可通过通用服务调用接口操作——面板里每个实体的 **服务** 按钮就是这个通用入口。
+5. 遇到未知 domain 也照样返回实体和属性，并可通过通用服务调用接口操作——管理面板里每个实体的 **服务** 按钮就是这个通用入口。
 
-因此，只要新设备在 HA 中正常注册，它就会自动出现在模型、API 和面板中；是否需要新增某种“好看控件”只影响面板展示，不影响数据链路。
+因此，只要新设备在 HA 中正常注册，它就会自动出现在模型、API 和面板中；主面板按真实区域/实体动态渲染，管理面板还提供全部实体、原始服务和设置入口。是否需要新增某种“好看控件”只影响面板展示，不影响数据链路。
 
 ## 开发与测试
 
@@ -153,6 +169,8 @@ PC 端也可以使用 [../setup/README.md](../setup/README.md) 的引导脚本�
 cd HaosAndOpenwrt/kinweave-haos/haos-addon
 python -m unittest discover -s tests -v
 node --check kinweave_haos/app/web/app.js
+node --check kinweave_haos/app/web/mobile.js
+node --check kinweave_haos/app/web/home-core.js
 ```
 
 测试使用 `tests/fake_ha.py` 里的假 Supervisor（REST + WebSocket），覆盖：注册表拉取、自动适配模型、按 domain 过滤、服务调用、历史查询、事件订阅、API Token 鉴权、UI/机器 API 的端口隔离、只读模式。

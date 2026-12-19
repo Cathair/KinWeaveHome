@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f1e8da">
+  <title>KinWeave Home</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./mobile.css">
+  <link rel="stylesheet" href="./home-cards.css">
+  <script>
+    (function () {
+      try {
+        var params = new URLSearchParams(location.search);
+        if (params.get("desktop") === "1") localStorage.setItem("kw-view", "desktop");
+        else localStorage.setItem("kw-view", "mobile");
+      } catch (error) {
+        /* Browser storage may be disabled. */
+      }
+    })();
+  </script>
+  <script src="./home-core.js" defer></script>
+  <script src="./mobile.js" defer></script>
+</head>
+<body>
+  <div class="mobile-app" id="app">
+    <div class="ambient ambient-one" aria-hidden="true"></div>
+    <div class="ambient ambient-two" aria-hidden="true"></div>
+
+    <header class="mobile-topbar">
+      <div class="brand"><span class="brand-dot"></span>KINWEAVE HOME <span class="readonly-chip" id="readonlyChip" hidden>只读</span></div>
+      <div class="top-actions">
+        <a class="icon-button" id="desktopViewLink" href="./?desktop=1" aria-label="切换电脑版" title="切换电脑版">
+          <span data-icon="monitor"></span>
+        </a>
+        <button class="icon-button" id="nightButton" type="button" aria-label="夜间模式" title="夜间模式">
+          <span data-icon="moon"></span>
+        </button>
+        <a class="icon-button" id="settingsButton" href="./advanced.html#settings" aria-label="管理、全部设备、服务和设置" title="管理、全部设备、服务和设置">
+          <span data-icon="sliders"></span>
+        </a>
+      </div>
+    </header>
+
+    <section class="home-head">
+      <div>
+        <h1 id="homeName">我的家</h1>
+        <p class="home-meta">
+          <span id="dateText">--/--</span>
+          <span class="meta-dot" id="metaDot">·</span>
+          <span class="weather" id="weatherText"><span class="inline-icon" id="weatherIcon"></span><span id="weatherLabel"></span></span>
+        </p>
+      </div>
+      <div class="home-clock" id="clock">--:--</div>
+    </section>
+
+    <main class="mobile-content">
+      <section class="energy-card" id="energyCard" aria-label="全屋能耗">
+        <div class="energy-top">
+          <div>
+            <div class="eyebrow"><span class="inline-icon" data-icon="bolt"></span>全屋功率</div>
+            <div class="energy-value"><span id="powerValue">—</span><small id="powerUnit"></small></div>
+            <div class="energy-meta" id="energyMeta">正在读取能耗…</div>
+          </div>
+          <div class="energy-badge" aria-hidden="true"><span data-icon="bolt"></span></div>
+        </div>
+
+        <svg class="sparkline" id="energySparkline" hidden viewBox="0 0 300 48" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="mobileSparkFill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#cf9850" stop-opacity="0.28"></stop>
+              <stop offset="1" stop-color="#cf9850" stop-opacity="0"></stop>
+            </linearGradient>
+          </defs>
+          <path id="energySparkFill" d="" fill="url(#mobileSparkFill)"></path>
+          <path id="energySparkLine" d="" fill="none" stroke="#c58a3f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+
+        <div class="metric-row">
+          <div class="metric">
+            <span class="metric-icon temp"><span data-icon="thermometer"></span></span>
+            <div><strong id="homeTempValue">—</strong><span>室内温度</span></div>
+          </div>
+          <div class="metric-divider" aria-hidden="true"></div>
+          <div class="metric">
+            <span class="metric-icon humidity"><span data-icon="droplet"></span></span>
+            <div><strong id="homeHumidityValue">—</strong><span>室内湿度</span></div>
+          </div>
+        </div>
+      </section>
+
+      <div class="quick-scenes" id="quickScenes" aria-label="快捷场景"></div>
+
+      <section class="rooms-section" aria-label="房间">
+        <div class="section-head">
+          <h2>房间</h2>
+          <span class="section-count" id="roomCount">— 个房间</span>
+        </div>
+        <div class="room-grid" id="roomGrid"></div>
+      </section>
+
+      <section class="status-section" aria-label="家庭状态">
+        <div class="section-head">
+          <h2>家庭状态</h2>
+          <span class="section-count">实时</span>
+        </div>
+        <div class="status-card">
+          <div class="status-item">
+            <span class="status-icon"><span data-icon="home"></span></span>
+            <div><strong id="statRooms">—</strong><span>个房间</span></div>
+          </div>
+          <span class="status-divider" aria-hidden="true"></span>
+          <div class="status-item">
+            <span class="status-icon"><span data-icon="plug"></span></span>
+            <div><strong id="statDevices">—</strong><span>台设备</span></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div class="sheet-scrim" id="sheetScrim" aria-hidden="true"></div>
+
+    <section class="room-sheet" id="roomSheet" aria-hidden="true" aria-label="房间设备控制">
+      <span class="sheet-handle" aria-hidden="true"></span>
+      <div class="sheet-head">
+        <div class="sheet-title">
+          <div class="sheet-kicker">ROOM</div>
+          <h2 id="sheetTitle">房间</h2>
+          <p id="sheetMeta"><span id="sheetMetaText">0 个开启 · 0 个设备</span> <span class="readonly-chip" id="sheetReadonlyChip" hidden>只读</span></p>
+        </div>
+        <div class="sheet-actions">
+          <button class="pill-button" id="sheetAllOff" type="button">全关</button>
+          <button class="round-button" id="sheetClose" type="button" aria-label="关闭房间">
+            <span class="inline-icon" data-icon="close"></span>
+          </button>
+        </div>
+      </div>
+      <div class="sheet-body" id="sheetBody"></div>
+    </section>
+
+    <div class="home-error" id="homeError" role="alert" hidden></div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite">
+      <span class="toast-mark"><span data-icon="check"></span></span>
+      <span id="toastText"></span>
+    </div>
+  </div>
+  <noscript>这个面板需要启用 JavaScript。</noscript>
+</body>
+</html>

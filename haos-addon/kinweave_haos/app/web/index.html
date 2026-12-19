@@ -2,62 +2,160 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#0b1120">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
   <title>KinWeave Home</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./home-cards.css">
+  <script>
+    (function () {
+      try {
+        var params = new URLSearchParams(location.search);
+        if (params.get("desktop") === "1") localStorage.setItem("kw-view", "desktop");
+        if (params.get("view") === "mobile") localStorage.setItem("kw-view", "mobile");
+        var preference = localStorage.getItem("kw-view");
+        if (window.matchMedia("(max-width: 760px)").matches
+          && params.get("desktop") !== "1"
+          && preference !== "desktop") {
+          location.replace("./mobile?view=mobile");
+        }
+      } catch (error) {
+        /* Browser storage may be disabled; keep the desktop view. */
+      }
+    })();
+  </script>
+  <script src="./home-core.js" defer></script>
   <script src="./app.js" defer></script>
 </head>
 <body>
-  <div id="app">
-    <header class="topbar">
-      <div class="brand">
-        <div class="brand-mark" aria-hidden="true">K</div>
-        <div class="brand-text">
-          <h1 id="appTitle">KinWeave Home</h1>
-          <p id="homeSubtitle" class="muted">正在读取 Home Assistant…</p>
+  <div class="app" id="app">
+    <div class="ambient ambient-a" aria-hidden="true"></div>
+    <div class="ambient ambient-b" aria-hidden="true"></div>
+
+    <main class="stage" id="stage" aria-label="智能住宅场景">
+      <div class="stage-ambient" aria-hidden="true"></div>
+      <div class="floorplan-wrap" id="floorplanWrap">
+        <div class="floorplan-scene" id="floorplanScene">
+          <img class="floorplan" src="./floorplan.svg" alt="KinWeave Home 等距住宅模型">
+          <div class="marker-layer" id="markerLayer" aria-label="房间与设备标注"></div>
         </div>
       </div>
-      <div class="topbar-actions">
-        <span id="connBadge" class="conn-badge is-pending">连接中</span>
-        <button id="themeToggle" class="icon-button" type="button" title="切换深色/浅色模式" aria-label="切换深色/浅色模式">◐</button>
-        <button id="refreshBtn" class="button" type="button">刷新</button>
+      <div class="stage-vignette" aria-hidden="true"></div>
+    </main>
+
+    <header class="topbar">
+      <section class="energy-card" id="energyCard" aria-label="全屋能耗">
+        <div class="brand"><span class="brand-dot"></span>KINWEAVE HOME <span class="readonly-chip" id="readonlyChip" hidden>只读</span></div>
+        <div class="energy-label">
+          <span class="inline-icon" data-icon="bolt"></span>
+          全屋功率
+        </div>
+        <div class="energy-value"><span id="powerValue">—</span><small id="powerUnit"></small></div>
+        <div class="energy-meta" id="energyMeta">正在读取能耗…</div>
+        <svg class="sparkline" id="energySparkline" hidden viewBox="0 0 180 42" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="sparkFill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#cf9850" stop-opacity="0.28"></stop>
+              <stop offset="1" stop-color="#cf9850" stop-opacity="0"></stop>
+            </linearGradient>
+          </defs>
+          <path id="energySparkFill" d="" fill="url(#sparkFill)"></path>
+          <path id="energySparkLine" d="" fill="none" stroke="#c58a3f" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+        <div class="home-climate" aria-label="室内温湿度">
+          <div class="home-climate-item">
+            <span class="home-climate-icon" data-icon="thermometer"></span>
+            <div>
+              <div class="home-climate-value"><span id="homeTempValue">—</span><span id="homeTempUnit"></span></div>
+              <div class="home-climate-label">室内温度</div>
+            </div>
+          </div>
+          <span class="home-climate-divider" aria-hidden="true"></span>
+          <div class="home-climate-item">
+            <span class="home-climate-icon humidity" data-icon="droplet"></span>
+            <div>
+              <div class="home-climate-value"><span id="homeHumidityValue">—</span><span id="homeHumidityUnit"></span></div>
+              <div class="home-climate-label">室内湿度</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <button class="back-home" id="backHome" type="button" aria-label="返回全屋">
+        <span class="inline-icon" data-icon="arrowLeft"></span>
+        全屋
+      </button>
+
+      <div class="top-actions">
+        <a class="icon-button" id="mobileViewLink" href="./mobile?view=mobile" aria-label="切换手机版" title="切换手机版">
+          <span class="inline-icon" data-icon="phone"></span>
+        </a>
+        <button class="icon-button" id="nightButton" type="button" aria-label="夜间模式" title="夜间模式">
+          <span class="inline-icon" data-icon="moon"></span>
+        </button>
+        <a class="icon-button" id="settingsButton" href="./advanced.html#settings" aria-label="管理、全部设备、服务和设置" title="管理、全部设备、服务和设置">
+          <span class="inline-icon" data-icon="sliders"></span>
+        </a>
       </div>
     </header>
 
-    <div id="readonlyBanner" class="banner" hidden>当前为只读模式，控制操作已关闭。</div>
+    <nav class="camera-rail" id="cameraRail" aria-label="快捷房间"></nav>
 
-    <nav id="tabs" class="tabs" aria-label="主导航">
-      <button class="tab is-active" type="button" data-tab="rooms">房间</button>
-      <button class="tab" type="button" data-tab="devices">设备</button>
-      <button class="tab" type="button" data-tab="entities">全部实体</button>
-      <button class="tab" type="button" data-tab="services">服务</button>
-      <button class="tab" type="button" data-tab="settings">设置</button>
-    </nav>
-
-    <section id="filters" class="filters" aria-label="筛选">
-      <div class="search-wrap">
-        <span class="search-icon" aria-hidden="true">⌕</span>
-        <input id="searchInput" class="search-input" type="search" placeholder="搜索房间、设备、实体…" autocomplete="off">
+    <aside class="room-panel" id="roomPanel" aria-hidden="true" aria-label="房间设备控制">
+      <div class="panel-head">
+        <div class="panel-title">
+          <div class="panel-kicker">ROOM</div>
+          <h2 id="roomTitle">房间</h2>
+          <p id="roomMeta"><span id="roomMetaText">0 个开启 · 0 个设备</span> <span class="readonly-chip" id="roomReadonlyChip" hidden>只读</span></p>
+        </div>
+        <div class="panel-actions">
+          <button class="pill-button" id="allOffButton" type="button">全关</button>
+          <button class="round-button" id="prevRoomButton" type="button" aria-label="上一个房间">
+            <span class="inline-icon" data-icon="chevronUp"></span>
+          </button>
+          <button class="round-button" id="nextRoomButton" type="button" aria-label="下一个房间">
+            <span class="inline-icon" data-icon="chevronDown"></span>
+          </button>
+          <button class="round-button round-button-close" id="closePanelButton" type="button" aria-label="关闭房间面板">
+            <span class="inline-icon" data-icon="close"></span>
+          </button>
+        </div>
       </div>
-      <select id="areaFilter" class="select" aria-label="按房间筛选">
-        <option value="">全部房间</option>
-      </select>
-      <select id="domainFilter" class="select" aria-label="按类型筛选">
-        <option value="">全部类型</option>
-      </select>
-    </section>
+      <div class="device-list" id="deviceList"></div>
+    </aside>
 
-    <div id="errorBox" class="error-box" role="alert" hidden></div>
-    <main id="main" class="main" aria-live="polite">
-      <div class="loading-card">
-        <div class="spinner" aria-hidden="true"></div>
-        <div>正在加载 Home Assistant 数据…</div>
+    <footer class="bottom-bar">
+      <div class="clock-block">
+        <div class="clock" id="clock">--:--</div>
+        <div class="date-row">
+          <span id="dateText">--/--</span>
+          <span class="weather" id="weatherText"><span class="inline-icon" id="weatherIcon"></span><span id="weatherLabel"></span></span>
+        </div>
+        <div class="indoor-row" id="indoorRow">室内 —</div>
       </div>
-    </main>
-    <div id="toast" class="toast" role="status" hidden></div>
+
+      <div class="room-tabs" id="roomTabs" role="tablist" aria-label="房间"></div>
+
+      <div class="status-block" aria-label="家庭状态">
+        <div class="status-item">
+          <span class="status-icon" data-icon="home"></span>
+          <div><b id="statRooms">—</b><span>个房间</span></div>
+        </div>
+        <div class="status-item">
+          <span class="status-icon" data-icon="plug"></span>
+          <div><b id="statDevices">—</b><span>台设备</span></div>
+        </div>
+      </div>
+    </footer>
+
+    <div class="home-error" id="homeError" role="alert" hidden></div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite">
+      <span class="toast-mark"><span class="inline-icon" data-icon="check"></span></span>
+      <span class="toast-text" id="toastText"></span>
+      <span class="toast-tail"><span class="inline-icon" data-icon="check"></span></span>
+    </div>
   </div>
   <noscript>这个面板需要启用 JavaScript。</noscript>
 </body>

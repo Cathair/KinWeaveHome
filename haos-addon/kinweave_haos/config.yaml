@@ -1,5 +1,5 @@
 name: "KinWeave Home Assistant Bridge"
-version: "0.1.0"
+version: "0.2.0"
 slug: "kinweave_haos"
 description: >-
   Stable, device-agnostic KinWeave API plus a responsive panel for Home Assistant

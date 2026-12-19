@@ -44,7 +44,7 @@ Token 可以在插件的 Add-on 配置里设置；留空时自动生成并保存
 不需要 Token。返回插件版本与 UTC 时间，供 OpenWrt / Supervisor watchdog 使用：
 
 ```json
-{"status":"ok","name":"KinWeave Home Assistant Bridge","version":"0.1.0","utc":"2026-12-18T12:00:00.000Z"}
+{"status":"ok","name":"KinWeave Home Assistant Bridge","version":"0.2.0","utc":"2026-12-18T12:00:00.000Z"}
 ```
 
 ### `GET /api/v1/info`
@@ -279,7 +279,9 @@ Token 可以在插件的 Add-on 配置里设置；留空时自动生成并保存
 
 ## 插件内部面板路径
 
-- `GET /`、`/app.js`、`/style.css`、`/favicon.svg`：面板静态资源
+- `GET /`、`/index.html`、`/app.js`、`/style.css`、`/home-core.js`、`/home-cards.css`、`/floorplan.svg`、`/favicon.svg`：桌面/平板主面板静态资源
+- `GET /mobile`、`/mobile.html`、`/mobile.js`、`/mobile.css`：手机主面板（不含 3D 房屋）
+- `GET /advanced`、`/advanced.html`、`/advanced.js`、`/advanced.css`：管理面板（全部实体、原始服务、设置与 Token）
 - `GET /ui-api/v1/settings`：显示机器 API Token 与运行信息（仅 Ingress 监听器）
 - `/ui-api/v1/...`：其余 API 的 UI 同源代理（不带机器 Token，依赖 HA Ingress 登录态）
 
