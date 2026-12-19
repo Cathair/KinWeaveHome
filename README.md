@@ -268,3 +268,7 @@ KinWeaveHome/
 - Go 桥接单元测试、`go vet`、`gofmt` 通过，Linux arm64/amd64 交叉编译通过；
 - ShellCheck 通过安装脚本、procd 脚本和 `run.sh`；YAML 配置解析通过；
 - 桥接进程 → 假插件的跨进程验证：模型读取 200、`/ui-api` 隔离 404、只读 POST 405、开启控制后服务调用 200。
+
+## 许可证
+
+本项目采用 MIT License，详见 [LICENSE](LICENSE)。版权所有者为 KinWeave Home contributors；分发给他人时请保留 LICENSE 文件和版权声明。

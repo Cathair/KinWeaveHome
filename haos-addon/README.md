@@ -231,3 +231,7 @@ haos-addon/
 - OpenWrt 桥接器与安装/暴露流程：[../openwrt-bridge/README.md](../openwrt-bridge/README.md)
 - 桥接器源码：[main.go](../openwrt-bridge/cmd/kinweave-haos-bridge/main.go)
 - 设备模拟器与适配实测：[../simulators/README.md](../simulators/README.md)、[../simulators/TEST-REPORT.md](../simulators/TEST-REPORT.md)
+
+## 许可证
+
+MIT License，详见 [LICENSE](LICENSE)；再分发时请保留版权声明和许可证文本。

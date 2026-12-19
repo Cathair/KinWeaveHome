@@ -287,3 +287,7 @@ make vet
 ```
 
 测试覆盖：Token 文件读取、上游地址校验、默认回环/参数校验、客户端凭据与身份头清除、Token 注入、路径穿越拒绝、只读模式、路径与方法白名单、上游错误脱敏。真实跨进程联调时，可参考 [../haos-addon/tests/dev_ui_server.py](../haos-addon/tests/dev_ui_server.py) 启动假 HAOS 插件（默认 API 端口 `18098`），再让桥指向该端口。
+
+## 许可证
+
+MIT License，详见 [LICENSE](LICENSE)；再分发时请保留版权声明和许可证文本。
