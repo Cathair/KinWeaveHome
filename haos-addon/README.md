@@ -2,6 +2,8 @@
 
 一个可直接安装的 Home Assistant Add-on 仓库，包含：
 
+> 本文档中的 `../openwrt-bridge/`、`../setup/`、`../simulators/` 相对链接需要完整集成包目录。若你只收到单独的 Add-on 压缩包，配套的 OpenWrt 桥、引导脚本和模拟器请从完整仓库获取：[Gitee KinWeave Home](https://gitee.com/Trhe05/kin-weave-home) / [GitHub KinWeaveHome](https://github.com/Cathair/KinWeaveHome)。
+
 - **机器 API**：把 Home Assistant 的房间、设备、实体、状态和服务调用统一成稳定的 KinWeave API；
 - **Ingress 面板**：随插件提供的响应式 Web 面板，电脑/手机/平板都能用；
 - **自动适配**：设备、实体、区域全部从 HA 注册表和状态动态生成，新增普通 HA 设备不需要改插件代码；任何已注册的 HA 服务都能通过通用服务调用接口执行；
@@ -171,11 +173,12 @@ PC 端也可以使用 [../setup/README.md](../setup/README.md) 的引导脚本�
 ## 开发与测试
 
 ```sh
-cd HaosAndOpenwrt/kinweave-haos/haos-addon
+cd haos-addon
 python -m unittest discover -s tests -v
 node --check kinweave_haos/app/web/app.js
 node --check kinweave_haos/app/web/mobile.js
 node --check kinweave_haos/app/web/home-core.js
+node --check kinweave_haos/app/web/advanced.js
 ```
 
 测试使用 `tests/fake_ha.py` 里的假 Supervisor（REST + WebSocket），覆盖：注册表拉取、自动适配模型、按 domain 过滤、服务调用、历史查询、事件订阅、API Token 鉴权、UI/机器 API 的端口隔离、只读模式。
@@ -183,7 +186,7 @@ node --check kinweave_haos/app/web/home-core.js
 本地调试面板（使用假数据，不需要 HAOS）：
 
 ```sh
-cd HaosAndOpenwrt/kinweave-haos/haos-addon
+cd haos-addon
 python tests/dev_ui_server.py
 # 浏览器打开 http://127.0.0.1:18099/
 ```

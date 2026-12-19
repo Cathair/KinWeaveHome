@@ -68,7 +68,7 @@ OpenWrt SSH 默认使用 `root` 和端口 `22`，可用 `--router-user`、`--rou
 --force-reinstall        强制重新安装桥接器
 --binary <path>          指定桥接器二进制
 --installer <path>       指定 install-haos-bridge.sh
---bundle-dir <dir>       包含 openwrt-bridge/ 的 kinweave-haos 目录
+--bundle-dir <dir>       包含 openwrt-bridge/ 的完整 KinWeaveHome 目录
 ```
 
 ## admission / service 为什么需要管理员
@@ -96,7 +96,7 @@ python kinweave_haos_setup.py \
 ../openwrt-bridge/bin/kinweave-haos-bridge-<arch>-stripped
 ```
 
-因此请保留 `kinweave-haos` 目录结构；也可以显式传 `--bundle-dir`、`--installer`、`--binary`。
+因此请保留 `KinWeaveHome` 的完整目录结构；也可以显式传 `--bundle-dir`、`--installer`、`--binary`。
 
 ## 安全提示
 

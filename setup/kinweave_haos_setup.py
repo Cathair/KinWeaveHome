@@ -621,7 +621,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--force-reinstall", action="store_true", help="即使桥接器健康也重新安装")
     parser.add_argument("--binary", help="指定桥接器二进制路径（默认按架构选择）")
     parser.add_argument("--installer", help="指定 install-haos-bridge.sh 路径")
-    parser.add_argument("--bundle-dir", help="包含 openwrt-bridge/ 的 kinweave-haos 目录")
+    parser.add_argument("--bundle-dir", help="包含 openwrt-bridge/ 的完整 KinWeaveHome 目录")
     return parser
 
 

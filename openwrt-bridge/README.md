@@ -4,6 +4,8 @@
 
 本目录是**可独立部署/重新构建**的完整目录：源码、测试、安装脚本、procd 脚本、配置样例和预编译二进制都在这里。
 
+> 本文档中的 `../haos-addon/`、`../setup/` 相对链接需要完整集成包目录。若你只收到单独的桥接器压缩包，HAOS 插件和 PC 引导脚本请从完整仓库获取：[Gitee KinWeave Home](https://gitee.com/Trhe05/kin-weave-home) / [GitHub KinWeaveHome](https://github.com/Cathair/KinWeaveHome)。
+
 ## 角色与链路
 
 ```text
@@ -67,7 +69,7 @@ openwrt-bridge/
 预编译二进制已在 `bin/`。需要自行编译时：
 
 ```sh
-cd HaosAndOpenwrt/kinweave-haos/openwrt-bridge
+cd openwrt-bridge
 make build
 # 或只构建一个架构：
 CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -ldflags "-s -w" \
@@ -127,7 +129,7 @@ ssh root@192.168.1.1 'sh /tmp/install-haos-bridge.sh \
   --binary /tmp/kinweave-haos-bridge'
 ```
 
-也可以在整包解压后的 `openwrt-bridge/` 目录内直接运行，安装脚本会按架构自动在 `bin/` 找二进制：
+也可以在整包解压后的目录内直接运行（完整集成包中是 `openwrt-bridge/`；单独解压桥接器压缩包时是 `kinweave-haos-bridge-openwrt-0.1.0/`），安装脚本会按架构自动在 `bin/` 找二进制：
 
 ```sh
 sh install-haos-bridge.sh --upstream http://<haos-lan-ip>:8098 --token-file /tmp/haos.token
@@ -279,7 +281,7 @@ rm -f /etc/kinweave/haos.env /etc/kinweave/haos.token
 ## 测试
 
 ```sh
-cd HaosAndOpenwrt/kinweave-haos/openwrt-bridge
+cd openwrt-bridge
 make test
 make vet
 ```

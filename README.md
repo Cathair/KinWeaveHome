@@ -53,10 +53,18 @@ https://<router-name>:6443/haos/api/v1/...
 GitHub 仓库：[Cathair/KinWeaveHome](https://github.com/Cathair/KinWeaveHome)
 Gitee（当前 HAOS 网络实测可用）：[Trhe05/kin-weave-home](https://gitee.com/Trhe05/kin-weave-home.git)
 
-`dist/` 中提供两个可直接分发的压缩包（SHA256 见 `dist/SHA256SUMS`）：
+`dist/` 中提供两个组件压缩包（SHA256 见 `dist/SHA256SUMS`）：
 
-- [kinweave-haos-addon-0.2.1.zip](dist/kinweave-haos-addon-0.2.1.zip)：独立的 HAOS Add-on 仓库（可直接作为本地/远程仓库使用，含新主面板 / 手机版 / 管理面板）；
+- [kinweave-haos-addon-0.2.1.zip](dist/kinweave-haos-addon-0.2.1.zip)：独立的 HAOS Add-on 仓库快照（解压后可作为 Git 仓库托管，或把其中的 `kinweave_haos/` 复制到 HAOS `/addons`；含新主面板 / 手机版 / 管理面板）；
 - [kinweave-haos-bridge-openwrt-0.1.0.zip](dist/kinweave-haos-bridge-openwrt-0.1.0.zip)：OpenWrt 桥接器源码、procd 脚本、安装脚本和 arm64/amd64 二进制。
+
+### 如何分发给其他人
+
+- **推荐**：直接把 Git 仓库地址给对方，例如 Gitee `https://gitee.com/Trhe05/kin-weave-home.git`；HAOS 添加这个仓库 URL 后会自动发现 Add-on，后续也能继续拉取更新。
+- **离线/聊天发送**：发送**整个项目目录的干净导出包**，保留 `README.md`、`haos-addon/`、`openwrt-bridge/`、`setup/`、`simulators/` 等目录结构，对方按本 README 操作即可。不要直接压缩当前工作目录：里面可能有 `simulators/config.json`（含 MQTT 密码）和 `.git`；可执行 `git archive --format=zip --prefix=KinWeaveHome/ -o ../KinWeaveHome-0.2.1.zip HEAD` 生成只含受控文件的包。
+- **不要只把 `dist/` 里的 HAOS Add-on zip 当作“HA 商店上传安装包”**：HA 的“添加仓库”只接受 Git URL，不支持上传 zip 文件；如果只发这个组件包，对方需要先解压，再托管成 Git 仓库把 URL 添加进去，或把里面的 `kinweave_haos/` 复制到 HAOS 的 `/addons/kinweave_haos/` 后从“本地插件”安装。
+- **OpenWrt 桥接 zip** 解压后按 `openwrt-bridge/README.md` 上传二进制/脚本并执行安装；它不包含 HAOS 插件、PC 引导脚本和模拟器。
+- 组件 zip 中的相对文档链接（`../setup/`、`../openwrt-bridge/` 等）需要完整项目目录；单独转发某个组件 zip 时，配套文档请同时给完整仓库或 Gitee 地址。
 
 ## 部署步骤（完整链路）
 
@@ -188,7 +196,7 @@ https://<router-name>:6443/haos/api/v1/model
 ## 目录结构
 
 ```text
-kinweave-haos/
+KinWeaveHome/
 ├── README.md                        本文档
 ├── haos-addon/                      Home Assistant Add-on 仓库
 │   ├── repository.yaml
@@ -244,7 +252,7 @@ kinweave-haos/
 
 真机部署验证（2026-12-19）：
 
-- **HAOS**：Home Assistant 2026.11.2 / Supervisor 2026.12.2 / aarch64；通过 **Gitee 仓库 URL** 安装的 `3116bec8_kinweave_haos` 当前已升级到 **0.2.1** 并启动，`GET /health` 与带 Token 的 `GET /api/v1/model` 返回 200；`ingress_panel` 已开启。0.2.1 新版真实 Ingress 面板已用无头 Chrome 打开：桌面版显示 **客厅 / 卧室 / 厨房** 三个区域和 3D 标注，手机尺寸自动进入 `/mobile?view=mobile`，无控制台错误。真实模拟设备场景下，房间面板设备卡片保持 10px 间距、无堆叠；主界面、房间面板和手机抽屉都提供全屏按钮，其中房间面板按钮已在真实 Ingress 页面验证可进入/退出原生全屏。
+- **HAOS**：Home Assistant 2026.11.2 / Supervisor 2026.12.2 / aarch64；通过 **Gitee 仓库 URL** 安装的 `3116bec8_kinweave_haos` 当前已升级到 **0.2.1** 并启动，`GET /health` 与带 Token 的 `GET /api/v1/model` 返回 200；`ingress_panel` 已开启。0.2.1 新版真实 Ingress 面板已用无头 Chrome 打开：当前实际模型为 **3 个区域 / 44 台设备 / 161 个实体**，桌面版显示 **客厅 / 卧室 / 厨房** 三个区域和 3D 标注，手机尺寸自动进入 `/mobile?view=mobile`，无控制台错误。真实模拟设备场景下，房间面板设备卡片保持 10px 间距、无堆叠；主界面、房间面板和手机抽屉都提供全屏按钮，其中房间面板按钮已在真实 Ingress 页面验证可进入/退出原生全屏。
 - **HA 仓库缓存**：本次实测中，Supervisor 仓库索引缓存了旧的 0.1.0 元数据；通过 HA WebSocket 的 `supervisor/api` 调用 `POST /store/reload` 后，商店立即显示 0.2.1。仓库列表“网址”列来自 `repository.yaml` 的 `url` 字段（项目主页），不是 git 拉取源；当前来源确认是 Gitee。商店里另有一个来源为 Local apps 的旧 `local_kinweave_haos` 条目（0.1.0），是之前本地目录方式遗留，不是 Gitee 仓库；升级/安装时请认准 KinWeave Home（Gitee）下的 0.2.1 条目。
 - **OpenWrt**：25.12.2 / aarch64；桥接器 0.1.0 已安装、只读运行；路由器本机 `/healthz`、经桥访问插件 `/health` 返回 200，插件侧为 0.2.1。
 - **PFNet 暴露**：路由器 `kinweave-agent` 仍为 `ADMISSION_PENDING`（管理端手机节点离线），`kinweavectl phone service add` 尚未完成；桥和插件本身已就绪。
@@ -256,7 +264,7 @@ kinweave-haos/
 
 - Python 单元测试覆盖注册表拉取、自动模型、能力推导、服务调用、历史、事件、鉴权、端口隔离、只读模式；
 - 无头 Chrome 实际渲染新版桌面 / 手机主面板与管理面板；验证真实房间/设备/传感器映射、3D 房间/设备标注、设备控制与场景/全屋关闭服务请求、手机抽屉、电脑/手机切换、只读模式和加载错误提示；
-- 新版主面板使用实际 HA 模型快照（4 个区域、32 台设备、134 个实体）和假 HA 服务验证，所有房间/设备内容来自模型而非预览占位数据；
+- 新版主面板使用实际 HA 模型快照（模型为房间分布调整前的 4 个区域、32 台设备、134 个实体）和假 HA 服务验证，所有房间/设备内容来自模型而非预览占位数据；
 - Go 桥接单元测试、`go vet`、`gofmt` 通过，Linux arm64/amd64 交叉编译通过；
 - ShellCheck 通过安装脚本、procd 脚本和 `run.sh`；YAML 配置解析通过；
 - 桥接进程 → 假插件的跨进程验证：模型读取 200、`/ui-api` 隔离 404、只读 POST 405、开启控制后服务调用 200。

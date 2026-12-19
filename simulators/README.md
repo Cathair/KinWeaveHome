@@ -16,6 +16,8 @@
 
 默认布局共 23 个 MQTT 设备、50 个 MQTT 实体，再加 1 个 Template `media_player`。原来的 11 台基础设备沿用原实体 ID；卧室/厨房新增实例在 object_id / entity_id 前加 `bedroom_`、`kitchen_` 前缀（例如 `climate.bedroom_kw_sim_ac`）。旧的 `KW Simulation` 单区域布局仍可用 `--legacy` 运行。
 
+`home_layout.json` 中的 `area` 名称需要与 HA 区域名一致；默认是当前家庭的 **客厅 / 卧室 / 厨房**，如果你的 HA 房间名称不同，直接修改该 JSON 即可。
+
 已有 HA 实例从旧布局升级时，Home Assistant 不会自动把已经存在的设备从 `KW Simulation` 搬到新区域；需要在 HA 中调整设备区域（当前实例已通过设备注册表迁移），或先 `--clean` 清掉旧 discovery 后重新发现。
 
 ## 设备类型与基础实体
