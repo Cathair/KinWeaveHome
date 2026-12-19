@@ -38,7 +38,7 @@ OpenWrt SSH 默认使用 `root` 和端口 `22`，可用 `--router-user`、`--rou
 - OpenWrt DHCP 租约中类似 `homeassistant` 的主机；
 - 本机可解析的 `homeassistant.local` / `haos.local`。
 
-也可以用 `--haos 192.168.1.214` 直接指定。
+也可以用 `--haos <haos-lan-ip>` 直接指定。
 
 ## 它检查的步骤
 
@@ -77,12 +77,12 @@ OpenWrt SSH 默认使用 `root` 和端口 `22`，可用 `--router-user`、`--rou
 - `/haos` service add 需要 PFNet 管理员 profile 和路由器 admin 侧的操作；
 - 所以该脚本在这两步只做状态检查和等待，不会伪造批准，也不会用路由器本地的 break-glass token 绕过管理员流程。
 
-在当前没有 admission 的路由器上，默认模式会停在第 4 步并反复检查；如果只是做无人值守检查，可用 `--no-wait`：
+如果路由器尚未完成 admission，默认模式会停在第 4 步并反复检查；如果只是做无人值守检查，可用 `--no-wait`：
 
 ```sh
 python kinweave_haos_setup.py \
-  --router 192.168.1.1 \
-  --haos 192.168.1.214 \
+  --router <router-ip> \
+  --haos <haos-lan-ip> \
   --token-file haos.token \
   --no-wait
 ```

@@ -73,7 +73,7 @@ def main(argv: Optional[list[str]] = None) -> int:
     parser.add_argument(
         "--ha-url",
         default=os.environ.get("HA_URL"),
-        help="Home Assistant base URL, e.g. http://192.168.1.214 (or HA_URL env).",
+        help="Home Assistant base URL, e.g. http://homeassistant.local (or HA_URL env).",
     )
     parser.add_argument(
         "--token-file",

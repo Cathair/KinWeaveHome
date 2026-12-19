@@ -6,7 +6,7 @@
 
 ## 默认房间布局
 
-默认会读取同目录的 `home_layout.json`，把模拟设备放进当前家庭已有的三个区域：
+默认会读取同目录的 `home_layout.json`，把模拟设备放进三个区域：
 
 | 区域 | 模拟设备 |
 |---|---|
@@ -16,9 +16,9 @@
 
 默认布局共 23 个 MQTT 设备、50 个 MQTT 实体，再加 1 个 Template `media_player`。原来的 11 台基础设备沿用原实体 ID；卧室/厨房新增实例在 object_id / entity_id 前加 `bedroom_`、`kitchen_` 前缀（例如 `climate.bedroom_kw_sim_ac`）。旧的 `KW Simulation` 单区域布局仍可用 `--legacy` 运行。
 
-`home_layout.json` 中的 `area` 名称需要与 HA 区域名一致；默认是当前家庭的 **客厅 / 卧室 / 厨房**，如果你的 HA 房间名称不同，直接修改该 JSON 即可。
+`home_layout.json` 中的 `area` 名称需要与 HA 区域名一致；默认是 **客厅 / 卧室 / 厨房**，如果你的 HA 房间名称不同，直接修改该 JSON 即可。
 
-已有 HA 实例从旧布局升级时，Home Assistant 不会自动把已经存在的设备从 `KW Simulation` 搬到新区域；需要在 HA 中调整设备区域（当前实例已通过设备注册表迁移），或先 `--clean` 清掉旧 discovery 后重新发现。
+已有 HA 实例从旧布局升级时，Home Assistant 不会自动把已经存在的设备从 `KW Simulation` 搬到新区域；需要在 HA 中调整设备区域，或先 `--clean` 清掉旧 discovery 后重新发现。
 
 ## 设备类型与基础实体
 
@@ -52,7 +52,7 @@ Home Assistant 的 MQTT 集成目前没有 media_player 平台，不能通过 `h
 
 ## 前置准备
 
-1. Home Assistant 已启用 MQTT 集成并连接到 MQTT broker（本机为 HAOS 的 Mosquitto broker，端口 1883）。
+1. Home Assistant 已启用 MQTT 集成并连接到 MQTT broker（例如 HAOS 的 Mosquitto broker，端口 1883）。
 2. 为模拟器准备一个 MQTT 账号。Mosquitto broker 插件可以采用任一方式：
    - 在插件配置的 `logins` 里添加一个本地 MQTT 用户；或
    - 创建一个带本地登录的 Home Assistant 用户，供 MQTT 客户端使用。
@@ -113,10 +113,8 @@ curl -H "Authorization: Bearer <machine-token>" \
   http://<ha-lan-ip>:8098/api/v1/model
 ```
 
-4. 具体实测结果和当前适配边界见 [TEST-REPORT.md](TEST-REPORT.md)。
-
 ## 注意
 
 - 这是 MQTT Discovery 模拟器，不是 Wi-Fi/ESPHome 空口模拟器。Wi-Fi 设备应使用真实的 ESPHome/Tasmota 设备，或针对具体集成选择相应模拟方案；MQTT 工具只用于验证 Home Assistant 实体到 KinWeave 的自动发现与 UI。
-- `entity_category: config` 的电视后端实体会进入 HA 实体注册表和 KinWeave API；KinWeave 面板默认隐藏 `diagnostic`/`config` 实体，但可以在设置里打开“显示诊断/隐藏/禁用实体”查看。这是本次要观察的现行为。
+- `entity_category: config` 的电视后端实体会进入 HA 实体注册表和 KinWeave API；KinWeave 面板默认隐藏 `diagnostic`/`config` 实体，但可以在设置里打开“显示诊断/隐藏/禁用实体”查看。
 - 本地测试账号建议只用于家庭内网测试；不要提交 `config.json` 或 HA 长期访问令牌。

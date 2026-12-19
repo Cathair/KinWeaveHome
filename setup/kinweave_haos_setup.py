@@ -612,7 +612,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--router-port", type=int, default=22, help="OpenWrt SSH 端口")
     parser.add_argument("--router-user", default="root", help="OpenWrt SSH 用户名")
     parser.add_argument("--router-password", help="OpenWrt SSH 密码（自动化使用；交互模式隐藏输入）")
-    parser.add_argument("--haos", help="HAOS 地址，例如 192.168.1.214（未提供时自动检测）")
+    parser.add_argument("--haos", help="HAOS 地址，例如 homeassistant.local（未提供时自动检测）")
     parser.add_argument("--token", help="KinWeave Home 机器 API Token")
     parser.add_argument("--token-file", help="保存 KinWeave Home 机器 API Token 的文件")
     parser.add_argument("--allow-control", action="store_true", help="在桥接层启用控制（默认只读）")
@@ -691,7 +691,7 @@ def main(argv: Optional[list[str]] = None) -> int:
             if not haos_candidate:
                 haos_candidate = detect_haos_from_router(router)
             if not haos_candidate:
-                haos_candidate = prompt_value("HAOS 地址（例如 192.168.1.214）")
+                haos_candidate = prompt_value("HAOS 地址（例如 homeassistant.local）")
             if not haos_candidate:
                 raise RuntimeError("无法确定 HAOS 地址；请通过 --haos 提供")
             scheme, haos_host, bridge_host, haos_port, upstream = parse_haos_target(haos_candidate)

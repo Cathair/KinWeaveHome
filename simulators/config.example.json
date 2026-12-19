@@ -1,5 +1,5 @@
 {
-  "host": "192.168.1.214",
+  "host": "homeassistant.local",
   "port": 1883,
   "username": "kw-sim",
   "password": "replace-with-your-mqtt-password",

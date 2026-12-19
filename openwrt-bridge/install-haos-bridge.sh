@@ -8,11 +8,11 @@
 #
 # Examples:
 #   sh install-haos-bridge.sh \
-#     --upstream http://192.168.1.50:8098 \
+#     --upstream http://<haos-lan-ip>:8098 \
 #     --token-file /tmp/haos.token \
 #     --binary /tmp/kinweave-haos-bridge-arm64-stripped
 #
-#   sh install-haos-bridge.sh --upstream http://192.168.1.50:8098 --token '<token>'
+#   sh install-haos-bridge.sh --upstream http://<haos-lan-ip>:8098 --token '<token>'
 #   sh install-haos-bridge.sh --binary /tmp/kinweave-haos-bridge-arm64-stripped --keep-config
 #
 set -eu
@@ -27,7 +27,7 @@ usage() {
 Usage: sh install-haos-bridge.sh [options]
 
 Required for a fresh install:
-  --upstream URL            HAOS add-on machine API, e.g. http://192.168.1.50:8098
+  --upstream URL            HAOS add-on machine API, e.g. http://<haos-lan-ip>:8098
   --token TOKEN             add-on machine API token (WARNING: shell history)
   --token-file PATH         read the token from a file (preferred)
 

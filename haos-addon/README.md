@@ -56,7 +56,7 @@ HAOS: 本插件面板 :8099（不映射到 LAN 主机端口）
 
 #### 方式 A：作为 Add-on 仓库 URL
 
-本插件已经放在 `KinWeaveHome` 仓库的 `haos-addon/` 下。直接在 Home Assistant 的 **设置 → 插件 → 安装插件 → 右上角 ⋮ → 仓库** 添加（Gitee 是本机 HAOS 实测可用的地址）：
+本插件已经放在 `KinWeaveHome` 仓库的 `haos-addon/` 下。直接在 Home Assistant 的 **设置 → 插件 → 安装插件 → 右上角 ⋮ → 仓库** 添加：
 
 ```text
 https://gitee.com/Trhe05/kin-weave-home.git
@@ -72,30 +72,30 @@ GitHub 仓库也可作为备用：`https://github.com/Cathair/KinWeaveHome`（�
 
 > 版本号只显示在插件详情/更新页面，仓库列表本身不显示 add-on 版本。若插件商店仍看不到新版本：HA Supervisor 会缓存仓库索引，先回到插件商店执行“检查更新”/重新加载；必要时在“仓库”列表删除 KinWeave Home 条目后重新添加 Gitee URL，再回到插件商店搜索 **KinWeave Home Assistant Bridge**。重复添加同一 URL 通常不会强制拉取新提交。
 >
-> 如果之前用方式 B（本地目录）装过，商店里还可能同时出现一个来源为 **Local apps** 的旧 `local_kinweave_haos` 条目；它来自 HAOS 上遗留的本地 add-on 目录，不是 Gitee 仓库。请认准 **KinWeave Home（Gitee）** 仓库下的 0.2.1 条目。
+> 如果之前用方式 B（本地目录）装过，商店里还可能同时出现一个来源为 **Local apps** 的旧条目；它来自 HAOS 上遗留的本地 add-on 目录，不是 Gitee 仓库。请认准 **KinWeave Home（Gitee）** 仓库下的条目。
 
-> **网络限制**：实测 HAOS 2026.11.2 无法访问 GitHub，添加 GitHub 仓库时 Supervisor 报 `git clone ... Connection reset by peer`；同一环境添加 Gitee URL 可以正常安装。如果 Gitee 仍不可达，再改用方式 B。
+> **网络限制**：如果 HAOS 无法访问 GitHub，添加 GitHub 仓库时 Supervisor 可能报 `git clone ... Connection reset by peer`；可改用 Gitee URL 或方式 B。
 
 #### 方式 B：复制本地目录
 
 把本目录下的 `kinweave_haos/` 整个目录复制到 HAOS 的 `/addons/kinweave_haos/`，然后在 HA 插件商店重新加载（右上角 ⋮ → 检查更新/重新加载），从 **Local add-ons** 安装 **KinWeave Home Assistant Bridge**。适合 HAOS 网络无法访问 GitHub 的环境，不需要先建 Git 仓库。
 
-如果 HAOS 已安装 **Samba share** 插件（当前已安装但处于 stopped 也可临时启动）：
+如果 HAOS 已安装 **Samba share** 插件（即使当前处于 stopped 状态，也可临时启动）：
 
 1. 在 Samba 插件配置里设置用户名/密码，确认 `enabled_shares` 包含 `addons`，然后启动；
 2. 从电脑把本目录下的 `kinweave_haos/` 复制到 `\\<haos-ip>\addons\kinweave_haos`；
 3. 在 HA 插件商店重新加载后安装 **Local add-ons** 中的本插件；
 4. 复制完成后，建议把 Samba 的临时密码改回原值并停止 Samba。
 
-也可以使用 HAOS 的其他文件通道（例如已配置的 SSH/Samba）完成同一步复制。本机实测安装后的本地 slug 是 `local_kinweave_haos`。
+也可以使用 HAOS 的其他文件通道（例如已配置的 SSH/Samba）完成同一步复制。
 
-> Web UI 安装需要 HA 管理员登录。若要通过 HA 自动化安装，未认证访问 `/api/` 会返回 401；需要管理员用户的长期访问令牌。另实测：HA 2026.11.2 上管理员长期令牌对 `/api/` 可用，但直接调用 `/api/hassio/...` 仍返回 401，Supervisor 操作应通过 HA 前端或 HA WebSocket 的 `supervisor/api` 命令完成。
+> Web UI 安装需要 HA 管理员登录。若要通过 HA 自动化安装，未认证访问 `/api/` 会返回 401；需要管理员用户的长期访问令牌。管理员长期令牌通常可用于 `/api/`，但直接调用 `/api/hassio/...` 可能返回 401；Supervisor 操作应通过 HA 前端或 HA WebSocket 的 `supervisor/api` 命令完成。
 
 ### 第 2 步：首次启动与获取 Token
 
 安装并启动插件后：
 
-1. 在插件页面点 **Open Web UI**；如果需要侧栏入口，在插件页打开 **Show in sidebar**（`ingress_panel` 默认为 false；本次实测环境已开启）。`panel_admin: true` 表示默认仅管理员可见；
+1. 在插件页面点 **Open Web UI**；如果需要侧栏入口，在插件页打开 **Show in sidebar**（`ingress_panel` 默认为 false）。`panel_admin: true` 表示默认仅管理员可见；
 2. 打开主面板右上角的滑杆图标进入**管理面板 → 设置**，复制 **机器 API Token**：
    - 不配置时插件会自动生成并保存到 `/data/api_token`；
    - 也可以在插件的 **配置** 里填 `api_token` 固定下来；
@@ -114,7 +114,7 @@ curl -H "Authorization: Bearer <token>" \
 
 默认端口映射是容器内 `8098/tcp` → 宿主 `8098`。若在插件 Network 页面改了宿主端口，OpenWrt 桥的 `--upstream` 要改成新宿主机端口。`8099`（Ingress 面板）不映射到 LAN 宿主端口，由 HA Supervisor 代理访问。
 
-首次安装/升级会拉取基础镜像并构建插件；实测可能等待数分钟，安装界面短时间内没有进度是正常的。`/api/v1/model` 返回 401 时检查桥的 Token 与插件选项 `api_token` 是否一致。
+首次安装/升级会拉取基础镜像并构建插件；可能需要等待数分钟，安装界面短时间内没有进度是正常的。`/api/v1/model` 返回 401 时检查桥的 Token 与插件选项 `api_token` 是否一致。
 
 ### 第 4 步：接入 OpenWrt 桥接器
 
@@ -230,7 +230,7 @@ haos-addon/
 
 - OpenWrt 桥接器与安装/暴露流程：[../openwrt-bridge/README.md](../openwrt-bridge/README.md)
 - 桥接器源码：[main.go](../openwrt-bridge/cmd/kinweave-haos-bridge/main.go)
-- 设备模拟器与适配实测：[../simulators/README.md](../simulators/README.md)、[../simulators/TEST-REPORT.md](../simulators/TEST-REPORT.md)
+- 设备模拟器：[../simulators/README.md](../simulators/README.md)
 
 ## 许可证
 
