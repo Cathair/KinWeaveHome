@@ -45,6 +45,38 @@ class Settings:
     dynamic: bool = True
     sensor_interval: float = 5.0
     motion_interval: float = 25.0
+    rooms: Optional[List[Dict[str, Any]]] = None
+
+
+# Friendly labels used when devices are placed into a real home room.  Home
+# Assistant prefixes MQTT entity names with the device name, so the device is
+# named after the room (e.g. "客厅") and each entity supplies the device part
+# (e.g. "空调" -> friendly name "客厅 空调").
+ENTITY_LABELS: Dict[str, Dict[str, str]] = {
+    "SwitchDevice": {"Channel 1": "开关1", "Channel 2": "开关2"},
+    "PresenceDevice": {"Motion": "人体感应", "Illuminance": "光照", "Battery": "电量"},
+    "AcDevice": {"Air Conditioner": "空调"},
+    "TvCoreDevice": {
+        "Power": "电视电源",
+        "Playback": "播放",
+        "Mute": "静音",
+        "Volume": "音量",
+        "Source": "输入源",
+    },
+    "ClimateSensorDevice": {"Temperature": "温度", "Humidity": "湿度"},
+    "LightDevice": {"Ceiling Light": "吸顶灯"},
+    "DoorDevice": {"Door": "门磁"},
+    "CoverDevice": {"Curtain": "窗帘"},
+    "PlugDevice": {
+        "Plug": "插座",
+        "Power": "功率",
+        "Energy": "电量",
+        "Voltage": "电压",
+        "Current": "电流",
+    },
+    "FanDevice": {"Fan": "风扇"},
+    "LockDevice": {"Front Door Lock": "入户门锁"},
+}
 
 
 def _env(name: str, default: Optional[str] = None) -> Optional[str]:
@@ -73,6 +105,12 @@ def load_settings(argv: Optional[List[str]] = None) -> tuple[Settings, argparse.
     parser.add_argument("--static", action="store_true", help="Disable all dynamic updates.")
     parser.add_argument("--clean", action="store_true", help="Remove discovery configs and retained states, then exit.")
     parser.add_argument("--list", action="store_true", help="Print discovered device/entity summary and exit.")
+    parser.add_argument(
+        "--layout",
+        default=_env("KINWEAVE_SIM_LAYOUT"),
+        help="JSON room layout file (default: home_layout.json next to this script).",
+    )
+    parser.add_argument("--legacy", action="store_true", help="Use the original single-area KW Simulation device set.")
     args = parser.parse_args(argv)
 
     settings = Settings()
@@ -124,6 +162,24 @@ def load_settings(argv: Optional[List[str]] = None) -> tuple[Settings, argparse.
     if not settings.password:
         settings.password = _env("MQTT_PASSWORD", "") or ""
 
+    layout_path: Optional[Path] = None
+    if args.layout:
+        layout_path = Path(args.layout)
+    elif settings.rooms is None and not args.legacy:
+        default_layout = Path(__file__).with_name("home_layout.json")
+        if default_layout.exists():
+            layout_path = default_layout
+    if args.legacy:
+        settings.rooms = None
+    elif layout_path is not None:
+        if not layout_path.exists():
+            raise SystemExit(f"layout file not found: {layout_path}")
+        layout_data = json.loads(layout_path.read_text(encoding="utf-8"))
+        rooms = layout_data.get("rooms") if isinstance(layout_data, dict) else layout_data
+        if not isinstance(rooms, list) or not rooms:
+            raise SystemExit(f"layout file has no non-empty rooms list: {layout_path}")
+        settings.rooms = rooms
+
     return settings, args
 
 
@@ -138,20 +194,37 @@ class SimDevice:
         manufacturer: str = "KinWeave Sim",
     ) -> None:
         self.sim = sim
-        self.name = name
         self.model = model
+        build_area = getattr(sim, "_build_area", None)
+        self.room_mode = bool(build_area)
+        self.area = build_area or "KW Simulation"
+        self.namespace = (getattr(sim, "_build_namespace", "") or "") if self.room_mode else ""
+        self.name = self.area if self.room_mode else name
+        identifier = (
+            f"kw_sim_{self.namespace}_{self.key}_device"
+            if self.namespace
+            else f"kw_sim_{self.key}_device"
+        )
         self.device_info: Dict[str, Any] = {
-            "identifiers": [f"kw_sim_{self.key}_device"],
-            "name": name,
+            "identifiers": [identifier],
+            "name": self.name,
             "manufacturer": manufacturer,
             "model": model,
             "sw_version": "1.0.0",
-            "suggested_area": "KW Simulation",
+            "suggested_area": self.area,
         }
         self.initial_topics: List[str] = []
 
+    def qualify_id(self, value: str) -> str:
+        if not self.namespace:
+            return value
+        return f"{self.namespace}_{value}"
+
     def topic(self, suffix: str) -> str:
-        return f"{self.sim.settings.topic_prefix}/{self.key}/{suffix}"
+        prefix = self.sim.settings.topic_prefix
+        if self.namespace:
+            prefix = f"{prefix}/{self.namespace}"
+        return f"{prefix}/{self.key}/{suffix}"
 
     def add_entity(
         self,
@@ -162,6 +235,11 @@ class SimDevice:
         config: Dict[str, Any],
         initial: Dict[str, str],
     ) -> None:
+        object_id = self.qualify_id(object_id)
+        domain, object_part = entity_id.split(".", 1)
+        entity_id = f"{domain}.{self.qualify_id(object_part)}"
+        if self.room_mode:
+            display_name = ENTITY_LABELS.get(type(self).__name__, {}).get(display_name, display_name)
         cfg: Dict[str, Any] = {
             "name": display_name,
             "unique_id": object_id,
@@ -863,6 +941,21 @@ class LockDevice(SimDevice):
             self.sim.set_state(self.state_topic, "UNLOCKED")
 
 
+DEVICE_CLASSES = {
+    "switch": SwitchDevice,
+    "presence": PresenceDevice,
+    "ac": AcDevice,
+    "tv": TvCoreDevice,
+    "climate": ClimateSensorDevice,
+    "light": LightDevice,
+    "door": DoorDevice,
+    "cover": CoverDevice,
+    "plug": PlugDevice,
+    "fan": FanDevice,
+    "lock": LockDevice,
+}
+
+
 class Simulator:
     def __init__(self, settings: Settings) -> None:
         self.settings = settings
@@ -875,25 +968,58 @@ class Simulator:
         self.connected = threading.Event()
         self.connection_failed = False
         self.stop_event = threading.Event()
+        self._build_area: Optional[str] = None
+        self._build_namespace = ""
 
         self._build_devices()
 
     def _build_devices(self) -> None:
-        self.devices.extend(
-            [
-                SwitchDevice(self),
-                PresenceDevice(self),
-                AcDevice(self),
-                TvCoreDevice(self),
-                ClimateSensorDevice(self),
-                LightDevice(self),
-                DoorDevice(self),
-                CoverDevice(self),
-                PlugDevice(self),
-                FanDevice(self),
-                LockDevice(self),
-            ]
-        )
+        if not self.settings.rooms:
+            self.devices.extend(
+                [
+                    SwitchDevice(self),
+                    PresenceDevice(self),
+                    AcDevice(self),
+                    TvCoreDevice(self),
+                    ClimateSensorDevice(self),
+                    LightDevice(self),
+                    DoorDevice(self),
+                    CoverDevice(self),
+                    PlugDevice(self),
+                    FanDevice(self),
+                    LockDevice(self),
+                ]
+            )
+            return
+
+        seen: set[tuple[type[SimDevice], str]] = set()
+        for room in self.settings.rooms:
+            if not isinstance(room, dict):
+                raise SystemExit("each room entry must be an object")
+            area = str(room.get("area") or "").strip()
+            namespace = str(room.get("namespace") or "").strip()
+            device_types = room.get("devices") or []
+            if not area:
+                raise SystemExit("each room entry needs a non-empty 'area'")
+            if not isinstance(device_types, list) or not device_types:
+                raise SystemExit(f"room {area!r} needs a non-empty 'devices' list")
+            self._build_area = area
+            self._build_namespace = namespace
+            for device_type in device_types:
+                cls = DEVICE_CLASSES.get(str(device_type))
+                if cls is None:
+                    raise SystemExit(
+                        f"unknown simulated device type {device_type!r} in room {area!r}"
+                    )
+                marker = (cls, namespace)
+                if marker in seen:
+                    raise SystemExit(
+                        f"duplicate device {device_type!r} with namespace {namespace!r}"
+                    )
+                seen.add(marker)
+                self.devices.append(cls(self))
+        self._build_area = None
+        self._build_namespace = ""
 
     def set_state(self, topic: str, payload: str) -> None:
         self.states[topic] = str(payload)

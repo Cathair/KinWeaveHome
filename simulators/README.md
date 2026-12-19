@@ -4,26 +4,40 @@
 
 **约束：模拟器只使用 Home Assistant 的标准接入方式（MQTT Discovery + 一个 HA 自带 Template media_player helper），不导入、不修改、不绕过 KinWeave 的适配层或面板代码。**
 
-## 设备清单
+## 默认房间布局
 
-MQTT 侧共 23 个实体：
+默认会读取同目录的 `home_layout.json`，把模拟设备放进当前家庭已有的三个区域：
 
-| 模拟设备 | 主要实体 | 说明 |
+| 区域 | 模拟设备 |
+|---|---|
+| 客厅 | 空调、吸顶灯、窗帘、风扇、插座、两路开关、人体感应、入户门锁、电视 |
+| 卧室 | 空调、吸顶灯、窗帘、风扇、插座、两路开关、人体感应、温湿度 |
+| 厨房 | 吸顶灯、插座、两路开关、人体感应、温湿度、门磁 |
+
+默认布局共 23 个 MQTT 设备、50 个 MQTT 实体，再加 1 个 Template `media_player`。原来的 11 台基础设备沿用原实体 ID；卧室/厨房新增实例在 object_id / entity_id 前加 `bedroom_`、`kitchen_` 前缀（例如 `climate.bedroom_kw_sim_ac`）。旧的 `KW Simulation` 单区域布局仍可用 `--legacy` 运行。
+
+已有 HA 实例从旧布局升级时，Home Assistant 不会自动把已经存在的设备从 `KW Simulation` 搬到新区域；需要在 HA 中调整设备区域（当前实例已通过设备注册表迁移），或先 `--clean` 清掉旧 discovery 后重新发现。
+
+## 设备类型与基础实体
+
+下面列出 11 类基础设备和原来的 11 台设备实体 ID；默认房间布局会按房间复用这些类型，新增房间实例的 ID 带 `bedroom_` / `kitchen_` 前缀。
+
+| 设备类型 | 主要实体 | 说明 |
 |---|---|---|
-| KW Sim Smart Switch | `switch.kw_sim_switch_1`, `switch.kw_sim_switch_2` | 两路开关，带设备分组 |
-| KW Sim Presence Sensor | `binary_sensor.kw_sim_presence_motion`, `sensor.kw_sim_presence_illuminance`, `sensor.kw_sim_presence_battery` | 人体感应：移动/光照/电池；移动状态会周期变化 |
-| KW Sim Air Conditioner | `climate.kw_sim_ac` | 模式、目标温度、当前温度、湿度、风速、摆风、动作 |
-| KW Sim TV Core | `switch.kw_sim_tv_power`, `switch.kw_sim_tv_playback`, `switch.kw_sim_tv_mute`, `number.kw_sim_tv_volume`, `select.kw_sim_tv_source` | 电视控制后端，标记为 config 类别 |
-| KW Sim Temperature & Humidity | `sensor.kw_sim_temperature`, `sensor.kw_sim_humidity` | 温湿度，数值周期变化 |
-| KW Sim Ceiling Light | `light.kw_sim_light` | 开关、亮度、色温 |
-| KW Sim Door Sensor | `binary_sensor.kw_sim_door` | 门磁 |
-| KW Sim Curtain | `cover.kw_sim_curtain` | 位置、打开/停止/关闭 |
-| KW Sim Smart Plug | `switch.kw_sim_plug`, `sensor.kw_sim_plug_power`, `sensor.kw_sim_plug_energy`, `sensor.kw_sim_plug_voltage`, `sensor.kw_sim_plug_current` | 开关和功率/电量/电压/电流 |
-| KW Sim Fan | `fan.kw_sim_fan` | 开关和百分比风速 |
-| KW Sim Door Lock | `lock.kw_sim_lock` | 锁定/解锁 |
-| KW Sim TV | `media_player.kw_sim_tv` | Home Assistant 的 Template media_player 辅助实体，映射上面的 TV Core；不是 MQTT 实体 |
+| 两路开关 | `switch.kw_sim_switch_1`, `switch.kw_sim_switch_2` | 两路开关，带设备分组 |
+| 人体感应器 | `binary_sensor.kw_sim_presence_motion`, `sensor.kw_sim_presence_illuminance`, `sensor.kw_sim_presence_battery` | 人体感应：移动/光照/电池；移动状态会周期变化 |
+| 空调 | `climate.kw_sim_ac` | 模式、目标温度、当前温度、湿度、风速、摆风、动作 |
+| 电视后端 | `switch.kw_sim_tv_power`, `switch.kw_sim_tv_playback`, `switch.kw_sim_tv_mute`, `number.kw_sim_tv_volume`, `select.kw_sim_tv_source` | 电视控制后端，标记为 config 类别 |
+| 温湿度 | `sensor.kw_sim_temperature`, `sensor.kw_sim_humidity` | 温湿度，数值周期变化 |
+| 吸顶灯 | `light.kw_sim_light` | 开关、亮度、色温 |
+| 门磁 | `binary_sensor.kw_sim_door` | 门磁 |
+| 窗帘 | `cover.kw_sim_curtain` | 位置、打开/停止/关闭 |
+| 智能插座 | `switch.kw_sim_plug`, `sensor.kw_sim_plug_power`, `sensor.kw_sim_plug_energy`, `sensor.kw_sim_plug_voltage`, `sensor.kw_sim_plug_current` | 开关和功率/电量/电压/电流 |
+| 风扇 | `fan.kw_sim_fan` | 开关和百分比风速 |
+| 门锁 | `lock.kw_sim_lock` | 锁定/解锁 |
+| 电视 helper | `media_player.kw_sim_tv` | Home Assistant 的 Template media_player 辅助实体，映射上面的电视后端；不是 MQTT 实体 |
 
-所有 MQTT 设备都使用 `suggested_area: KW Simulation`，HA 会自动创建/分配该区域（是否自动分配取决于 HA 版本；本机实测会）。
+默认布局下设备通过 `suggested_area` 进入客厅/卧室/厨房；`--legacy` 模式仍使用单个 `KW Simulation` 区域。
 
 ## 为什么电视单独用 Template media_player
 
@@ -56,7 +70,7 @@ copy config.example.json config.json
 
 ## 启动与清理
 
-启动全部模拟器：
+启动全部模拟器（默认读取同目录 `home_layout.json`）：
 
 ```sh
 python kinweave_device_simulator.py --config config.json
@@ -66,8 +80,10 @@ python kinweave_device_simulator.py --config config.json
 
 ```sh
 python kinweave_device_simulator.py --config config.json --list       # 只列出将发布的主题/实体
-python kinweave_device_simulator.py --config config.json --static    # 关闭周期变化
-python kinweave_device_simulator.py --config config.json --clean     # 清空 discovery 与 retained 状态
+python kinweave_device_simulator.py --config config.json --static     # 关闭周期变化
+python kinweave_device_simulator.py --config config.json --layout home_layout.json  # 指定布局
+python kinweave_device_simulator.py --config config.json --legacy     # 旧 KW Simulation 单区域布局
+python kinweave_device_simulator.py --config config.json --clean      # 清空当前布局的 discovery 与 retained 状态
 ```
 
 停止模拟器后，MQTT 的 availability 会变为 `offline`，HA 中的实体仍会保留，但显示不可用。要彻底删除模拟设备，使用 `--clean`；Template media_player 需要另外在 HA 中删除。
@@ -82,7 +98,7 @@ python setup_tv_template.py \
   --token-file <path-to-ha-long-lived-token>
 ```
 
-脚本会检查 `media_player.kw_sim_tv` 是否已存在；如果存在则跳过。默认不把 helper 绑定到设备/区域；需要绑定时加 `--device-id <HA device_id>`。也可以用 HA 的 **设置 → 设备与服务 → 辅助实体 → 创建辅助实体 → Template → 媒体播放器** 手工创建，字段与脚本中的配置一致。
+脚本会检查 `media_player.kw_sim_tv` 是否已存在；如果存在则跳过。默认名称为 `客厅 电视`，可用 `--name` 改动；脚本不自动写入区域，可在 HA 的实体设置里把它放进 **客厅**。需要把 helper 绑定到设备时加 `--device-id <HA device_id>`。也可以用 HA 的 **设置 → 设备与服务 → 辅助实体 → 创建辅助实体 → Template → 媒体播放器** 手工创建，字段与脚本中的配置一致。
 
 ## 验证 KinWeave
 

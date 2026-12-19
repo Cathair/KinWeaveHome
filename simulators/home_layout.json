@@ -1,0 +1,29 @@
+{
+  "rooms": [
+    {
+      "area": "客厅",
+      "namespace": "",
+      "devices": ["switch", "presence", "ac", "tv", "light", "cover", "plug", "fan", "lock"]
+    },
+    {
+      "area": "卧室",
+      "namespace": "",
+      "devices": ["climate"]
+    },
+    {
+      "area": "厨房",
+      "namespace": "",
+      "devices": ["door"]
+    },
+    {
+      "area": "卧室",
+      "namespace": "bedroom",
+      "devices": ["ac", "light", "cover", "fan", "plug", "switch", "presence"]
+    },
+    {
+      "area": "厨房",
+      "namespace": "kitchen",
+      "devices": ["light", "plug", "switch", "presence", "climate"]
+    }
+  ]
+}

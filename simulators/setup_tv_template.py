@@ -90,6 +90,11 @@ def main(argv: Optional[list[str]] = None) -> int:
         default=None,
         help="Optional HA device_id to attach the Template helper to.",
     )
+    parser.add_argument(
+        "--name",
+        default="客厅 电视",
+        help="Friendly name for the Template media_player helper (default: 客厅 电视).",
+    )
     args = parser.parse_args(argv)
 
     if not args.ha_url:
@@ -144,7 +149,7 @@ def main(argv: Optional[list[str]] = None) -> int:
     source = "select.kw_sim_tv_source"
 
     form = {
-        "name": "KW Sim TV",
+        "name": args.name,
         "state": (
             "{% if not is_state('switch.kw_sim_tv_power','on') %}off"
             "{% elif is_state('switch.kw_sim_tv_playback','on') %}playing"
