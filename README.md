@@ -113,6 +113,8 @@ scp -O haos.token root@192.168.1.1:/tmp/haos.token
 
 > OpenWrt 25.12.2 的 Dropbear 默认没有 SFTP 子系统；OpenSSH 9+ 的 `scp` 默认走 SFTP，会失败。这里使用 `scp -O`（旧 SCP 协议），也可用 PuTTY `pscp`。
 
+> PC 端也可以直接使用 [setup/README.md](setup/README.md) 的引导脚本完成上传/安装，并让它检查 admission 和 `/haos` service 状态。
+
 在路由器上安装（默认只读）：
 
 ```sh
@@ -198,6 +200,11 @@ kinweave-haos/
 │   ├── bin/                          arm64 / amd64 预编译 stripped 二进制
 │   ├── install-haos-bridge.sh        单文件安装/更新脚本
 │   └── files/etc/                    procd 脚本与 env 样例
+├── setup/                           PC 一键安装/检查脚本
+│   ├── README.md                    使用说明
+│   ├── kinweave_haos_setup.cmd      Windows 双击启动器
+│   ├── kinweave_haos_setup.py       交互式引导安装器
+│   └── requirements.txt
 └── simulators/                      PC 设备模拟器与实测报告
     ├── README.md                    使用说明
     ├── kinweave_device_simulator.py MQTT Discovery 设备模拟器
@@ -214,6 +221,18 @@ kinweave-haos/
 - 使用说明：[simulators/README.md](simulators/README.md)
 - 当前实测结果与适配边界：[simulators/TEST-REPORT.md](simulators/TEST-REPORT.md)
 
+## 一键安装/检查脚本
+
+`setup/` 提供一个 PC 端引导安装器。双击 `kinweave_haos_setup.cmd` 后输入：
+
+- OpenWrt 地址；
+- KinWeave Home 机器 API Token；
+- OpenWrt SSH 密码（默认 root / 22；HAOS 地址会自动检测）。
+
+脚本会依次检查/安装桥接器、等待路由器 admission、等待管理员注册 `/haos` service。某一步未完成时会停在该步骤并提示；默认轮询等待，也可以用 `--no-wait` 立即退出。它不会代替管理员完成 admission 或 service add，也不会修改适配层。
+
+- 使用说明：[setup/README.md](setup/README.md)
+
 ## 当前验证状态
 
 真机部署验证（2026-12-19）：
@@ -223,6 +242,7 @@ kinweave-haos/
 - **PFNet 暴露**：路由器 `kinweave-agent` 仍为 `ADMISSION_PENDING`（管理端手机节点离线），`kinweavectl phone service add` 尚未完成；桥和插件本身已就绪。
 - **平台约束**：HAOS 无法 clone GitHub，但 Gitee 仓库 URL 实测可安装；本地方案仍作为备用。HA 管理员长期访问令牌不能直接调用 `/api/hassio/...`（401），Supervisor 操作通过 HA WebSocket `supervisor/api` 完成。
 - **适配实测**：模拟 11 个 MQTT 设备 + 1 个 `media_player`，KinWeave 自动纳管 24 个实体；空调、电视、窗帘、风扇、门锁、灯具等的通用能力推导和服务调用已验证，详见 [simulators/TEST-REPORT.md](simulators/TEST-REPORT.md)。
+- **引导脚本**：在 PC 上实测可完成 SSH/Token/桥接器检查，并在当前路由器正确停在第 4 步（`ADMISSION_PENDING`）并给出管理员批准提示；使用 `--no-wait` 时退出码为 2。
 
 本地已验证（使用假 Supervisor、假 HA 状态数据和本机运行的真实桥接进程）：
 

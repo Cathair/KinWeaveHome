@@ -83,6 +83,8 @@ make vet
 
 ## 部署步骤
 
+> PC 端可以使用 [../setup/README.md](../setup/README.md) 的 `kinweave_haos_setup.cmd` / `kinweave_haos_setup.py` 一次完成上传、安装和状态检查；当前路由器的 admission 或 `/haos` service 尚未完成时，它会停在该步骤等待提示。
+
 ### 第 1 步：准备 Token 文件
 
 把从 HAOS 插件面板复制的机器 API Token 保存成一个只有一行的文本文件，例如 PC 上的 `haos.token`。推荐用 `scp` 上传文件，不要把 Token 留在路由器 shell 历史里。

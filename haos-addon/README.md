@@ -105,6 +105,8 @@ kinweavectl phone service add --profile <profile> --router-id <router-id> \
 
 注册后经 PFNet 访问地址为 `https://<router-name>:6443/haos/api/v1/...`。桥接器默认只读；确认安全边界后再开启控制。
 
+PC 端也可以使用 [../setup/README.md](../setup/README.md) 的引导脚本：它会在 HAOS 侧检查 Token，在 OpenWrt 侧安装桥接器，并在 admission / `/haos` service 注册未完成时停在那一步等待和提示。
+
 ## 配置
 
 ### 常用配置项
